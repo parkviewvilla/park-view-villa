@@ -258,19 +258,31 @@
     </div>
   </section>
 
-  <section class="tab-pane" id="pane-map">
-    <div class="card" style="padding: 20px;">
+   <section class="tab-pane" id="pane-map">
+    <div class="card" style="padding: 1.2vh 1vw; position: relative;">
       <div id="tortolaMap"></div>
+      <div id="routeBanner" style="position:absolute; left:1.8vw; right:1.8vw; bottom:2.2vh; z-index:20; background:rgba(8,21,31,0.94); border:2px solid #2ec4b6; border-radius:14px; padding:1.3vh 1.5vw; display:flex; justify-content:space-between; align-items:center; gap:1.2vw; box-shadow:0 12px 30px rgba(0,0,0,0.65);">
+        <div style="flex:1; min-width:0;">
+          <div id="rtHeader" style="font-size:0.95vw; text-transform:uppercase; letter-spacing:0.1vw; color:#2ec4b6; font-weight:700;">STARTING POINT • ROMNEY PARK, WEST END</div>
+          <div id="rtTitle" style="font-size:1.45vw; font-weight:700; color:#fff; margin:0.2vh 0;">Park View Villa (Home Base)</div>
+          <div id="rtDir" style="font-size:1.05vw; color:#dce8f2; line-height:1.35;">Select or use ▲ / ▼ arrows to browse beaches, dining, history &amp; medical spots with directions from Park View Villa.</div>
+        </div>
+        <div style="text-align:center; background:#fff; padding:6px; border-radius:10px; flex-shrink:0;">
+          <img id="rtQr" style="width:8.5vh; height:8.5vh; display:block;" alt="Phone GPS" />
+          <div style="color:#08151f; font-size:0.7vw; font-weight:800; margin-top:2px;">PHONE GPS</div>
+        </div>
+      </div>
     </div>
     <div class="card">
-      <div>
-        <h2>🗺️ Explore Around Romney Park</h2>
+      <div style="display:flex; flex-direction:column; height:100%;">
+        <h2>🗺️ From Park View Villa</h2>
         <div class="legend">
           <span><i class="dot" style="background:#2ec4b6;"></i>Beaches</span>
           <span><i class="dot" style="background:#ffbf69;"></i>Dining</span>
           <span><i class="dot" style="background:#ff6b6b;"></i>History</span>
+          <span><i class="dot" style="background:#4ea8de;"></i>Medical</span>
         </div>
-        <div class="poi-list" id="poiList"></div>
+        <div class="poi-list" id="poiList" style="flex:1; max-height:none;"></div>
       </div>
     </div>
   </section>
@@ -539,36 +551,85 @@
     if (e.key === "ArrowLeft")  activateTab(currentTabIdx - 1);
   });
 
+   var VILLA_LAT = 18.3962;
+  var VILLA_LNG = -64.6968;
+
   var PLACES = [
-    { name: "Park View Villa (Home)",    cat: "Villa",   color: "#ffffff", lat: 18.3962, lng: -64.6968, desc: "Romney Park, West End — Your Home Base" },
-    { name: "Long Bay Beach (West End)", cat: "Beach",   color: "#2ec4b6", lat: 18.3975142, lng: -64.6931424, desc: "6 mins • Seasonal sand; no palms for shade" },
-    { name: "Smuggler's Cove Beach",     cat: "Beach",   color: "#2ec4b6", lat: 18.3934467, lng: -64.7014981, desc: "7 mins • Secluded calm snorkelling cove" },
-    { name: "Cane Garden Bay Beach",     cat: "Beach",   color: "#2ec4b6", lat: 18.4255830, lng: -64.6572769, desc: "15 mins • Iconic North Shore bay with palm shade" },
-    { name: "Brewer's Bay Beach",        cat: "Beach",   color: "#2ec4b6", lat: 18.4407395, lng: -64.6479575, desc: "20 mins • Quiet coral reef snorkelling bay" },
-    { name: "Omar's Fusion & Cafe",      cat: "Dining",  color: "#ffbf69", lat: 18.3863636, lng: -64.6988769, desc: "3 mins • Waterfront dining at Soper's Hole" },
-    { name: "Pusser's Landing",          cat: "Dining",  color: "#ffbf69", lat: 18.3847604, lng: -64.7013838, desc: "3 mins • Marina-front drinks & Caribbean fare" },
-    { name: "Sebastian's on the Beach",  cat: "Dining",  color: "#ffbf69", lat: 18.3987498, lng: -64.6820303, desc: "6 mins • Oceanfront dining at Little Apple Bay" },
-    { name: "Bananakeet Café",           cat: "Dining",  color: "#ffbf69", lat: 18.4164431, lng: -64.6702028, desc: "8 mins • Sunset hilltop terrace & dinner" },
-    { name: "D'Coal Pot Restaurant",     cat: "Dining",  color: "#ffbf69", lat: 18.4093737, lng: -64.6719774, desc: "9 mins • Authentic BVI local cuisine in Carrot Bay" },
-    { name: "Fort Recovery",             cat: "History", color: "#ff6b6b", lat: 18.3864807, lng: -64.6755776, desc: "5 mins • 17th-century Dutch stone watchtower" },
-    { name: "Callwood Rum Distillery",   cat: "History", color: "#ff6b6b", lat: 18.4223909, lng: -64.6581841, desc: "15 mins • Historic 18th-century cane rum distillery" },
-    { name: "Mt. Healthy Windmill",      cat: "History", color: "#ff6b6b", lat: 18.4452279, lng: -64.6306351, desc: "20 mins • 18th-century stone sugar mill ruins" },
-    { name: "HM Prison Museum",          cat: "History", color: "#ff6b6b", lat: 18.4218944, lng: -64.6203422, desc: "22 mins • Historic 1774 Road Town museum" },
-    { name: "B&F Medical Complex (Private)", cat: "Medical", color: "#4ea8de", lat: 18.4284420, lng: -64.6167120, desc: "22 mins • Private Urgent Care & Pharmacy • (284) 494-2196" },
-    { name: "Dr. D. Orlando Smith Hospital", cat: "Medical", color: "#4ea8de", lat: 18.4168970, lng: -64.6191027, desc: "22 mins • 24/7 Emergency Room (emergency services) • (284) 852-7500" }
+    { name: "Park View Villa (Home)",       cat: "Villa",   color: "#ffffff", lat: 18.3962,    lng: -64.6968,    drive: "0 mins • 0.0 mi",  route: "Your home base in Romney Park, West End overlooking Soper's Hole." },
+    { name: "Long Bay Beach (West End)",    cat: "Beach",   color: "#2ec4b6", lat: 18.3975142, lng: -64.6931424, drive: "6 mins • 1.4 mi",  route: "Head down Romney Park hill, turn left onto Zion Hill Rd toward Long Bay (seasonal sand; bring shade)." },
+    { name: "Smuggler's Cove Beach",        cat: "Beach",   color: "#2ec4b6", lat: 18.3934467, lng: -64.7014981, drive: "7 mins • 1.8 mi",  route: "Head down to West End Rd, turn right past Long Bay onto Belmont coastal track to the cove." },
+    { name: "Cane Garden Bay Beach",        cat: "Beach",   color: "#2ec4b6", lat: 18.4255830, lng: -64.6572769, drive: "15 mins • 4.6 mi", route: "Take North Coast Rd east through Carrot Bay and climb over Windy Hill down into Cane Garden Bay." },
+    { name: "Brewer's Bay Beach",           cat: "Beach",   color: "#2ec4b6", lat: 18.4407395, lng: -64.6479575, drive: "20 mins • 6.2 mi", route: "Follow North Coast Rd past Cane Garden Bay up Ridge Rd, then turn left down Brewer's Bay Hill." },
+    { name: "Omar's Fusion & Cafe",         cat: "Dining",  color: "#ffbf69", lat: 18.3863636, lng: -64.6988769, drive: "3 mins • 0.7 mi",  route: "Drive down Romney Park to Soper's Hole waterfront and cross the small bridge onto Frenchman's Cay." },
+    { name: "Pusser's Landing",             cat: "Dining",  color: "#ffbf69", lat: 18.3847604, lng: -64.7013838, drive: "3 mins • 0.8 mi",  route: "Drive down to Soper's Hole Marina, cross onto Frenchman's Cay, and follow the marina boardwalk." },
+    { name: "Sebastian's on the Beach",     cat: "Dining",  color: "#ffbf69", lat: 18.3987498, lng: -64.6820303, drive: "6 mins • 1.6 mi",  route: "Head down Romney Park, turn left onto North Coast Rd into Little Apple Bay on the beach side." },
+    { name: "Bananakeet Café",              cat: "Dining",  color: "#ffbf69", lat: 18.4164431, lng: -64.6702028, drive: "8 mins • 2.4 mi",  route: "Take North Coast Rd east to Carrot Bay, then turn right up the steep hillside road to Heritage Inn." },
+    { name: "D'Coal Pot Restaurant",        cat: "Dining",  color: "#ffbf69", lat: 18.4093737, lng: -64.6719774, drive: "9 mins • 2.6 mi",  route: "Follow North Coast Rd east along the waterfront straight into Carrot Bay village." },
+    { name: "Fort Recovery",                cat: "History", color: "#ff6b6b", lat: 18.3864807, lng: -64.6755776, drive: "5 mins • 1.5 mi",  route: "Head down Romney Park, turn left onto Sir Francis Drake Hwy east toward Towers waterfront." },
+    { name: "Callwood Rum Distillery",      cat: "History", color: "#ff6b6b", lat: 18.4223909, lng: -64.6581841, drive: "15 mins • 4.5 mi", route: "Follow North Coast Rd over Windy Hill into Cane Garden Bay; the stone distillery sits just inland." },
+    { name: "Mt. Healthy Windmill",         cat: "History", color: "#ff6b6b", lat: 18.4452279, lng: -64.6306351, drive: "20 mins • 6.8 mi", route: "Take North Coast Rd to Ridge Rd east and turn onto Mount Healthy National Park road." },
+    { name: "HM Prison Museum",             cat: "History", color: "#ff6b6b", lat: 18.4218944, lng: -64.6203422, drive: "22 mins • 7.4 mi", route: "Follow Sir Francis Drake Hwy east along the south coast into Road Town onto Main Street." },
+    { name: "B&F Medical Complex (Private)",cat: "Medical", color: "#4ea8de", lat: 18.4284420, lng: -64.6167120, drive: "22 mins • 7.8 mi", route: "Take Sir Francis Drake Hwy east into Road Town to James Walter Francis Dr (by Mill Mall)." },
+    { name: "Dr. D. Orlando Smith Hospital",cat: "Medical", color: "#4ea8de", lat: 18.4168970, lng: -64.6191027, drive: "22 mins • 7.3 mi", route: "Follow Sir Francis Drake Hwy east into Road Town and turn left up Hospital Road." }
   ];
+
+  var activePoiIdx = 0;
+
+  function calcCrowFliesMiles(lat1, lng1, lat2, lng2) {
+    var R = 3958.8;
+    var dLat = (lat2 - lat1) * Math.PI / 180;
+    var dLng = (lng2 - lng1) * Math.PI / 180;
+    var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+            Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+            Math.sin(dLng / 2) * Math.sin(dLng / 2);
+    return (R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))).toFixed(1);
+  }
 
   function setGoogleMapLocation(lat, lng, zoom) {
     var mapEl = document.getElementById("tortolaMap");
     if (!mapEl) return;
-    var span = (zoom >= 16) ? 0.008 : 0.035;
+    var span = (zoom >= 16) ? 0.008 : 0.032;
     var minLng = (lng - span).toFixed(5);
     var minLat = (lat - span * 0.65).toFixed(5);
     var maxLng = (lng + span).toFixed(5);
     var maxLat = (lat + span * 0.65).toFixed(5);
     var domain = "www." + "openstreetmap" + ".org";
     var src = "https://" + domain + "/export/embed.html?bbox=" + minLng + "%2C" + minLat + "%2C" + maxLng + "%2C" + maxLat + "&layer=mapnik&marker=" + lat + "%2C" + lng;
-    mapEl.innerHTML = '<iframe width="100%" height="100%" frameborder="0" style="border:0;border-radius:18px;" src="' + src + '"></iframe>';
+    mapEl.innerHTML = '<iframe width="100%" height="100%" frameborder="0" style="border:0;border-radius:16px;" src="' + src + '"></iframe>';
+  }
+
+  function selectPlace(idx) {
+    activePoiIdx = (idx + PLACES.length) % PLACES.length;
+    var p = PLACES[activePoiIdx];
+    var zoom = (p.cat === "Villa") ? 14 : 16;
+    setGoogleMapLocation(p.lat, p.lng, zoom);
+
+    var btns = document.querySelectorAll("#poiList .poi-btn");
+    btns.forEach(function(b, i) {
+      if (i === activePoiIdx) {
+        b.style.background = "rgba(46, 196, 182, 0.28)";
+        b.style.borderColor = p.color;
+        b.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      } else {
+        b.style.background = "rgba(255,255,255,0.06)";
+        b.style.borderColor = "rgba(255,255,255,0.1)";
+      }
+    });
+
+    var directMi = calcCrowFliesMiles(VILLA_LAT, VILLA_LNG, p.lat, p.lng);
+    document.getElementById("rtHeader").style.color = p.color;
+    document.getElementById("rtHeader").textContent = (p.cat === "Villa")
+      ? "STARTING POINT • ROMNEY PARK, WEST END"
+      : p.cat.toUpperCase() + " • EST. DRIVE: " + p.drive + " (" + directMi + " MI DIRECT FROM VILLA)";
+    document.getElementById("rtTitle").textContent = p.name;
+    document.getElementById("rtDir").textContent   = "How to get there: " + p.route;
+
+    // Generate Phone GPS QR (geo URI works natively on iOS & Android Maps)
+    var geoUri = "geo:" + p.lat + "," + p.lng + "?q=" + p.lat + "," + p.lng + "(" + encodeURIComponent(p.name) + ")";
+    var qrImg = document.getElementById("rtQr");
+    if (qrImg) {
+      qrImg.src = "https://qrserver.com" + encodeURIComponent(geoUri);
+    }
   }
 
   function initTortolaMap() {
@@ -576,18 +637,26 @@
     var listEl = document.getElementById("poiList");
     listEl.innerHTML = "";
 
-    setGoogleMapLocation(18.3962, -64.6968, 14);
-
-    PLACES.forEach(function(p) {
+    PLACES.forEach(function(p, idx) {
       var btn = document.createElement("button");
       btn.className = "poi-btn";
-      btn.innerHTML = "<div class='poi-name' style='color:" + p.color + "'>" + p.name + "</div><div class='poi-meta'>" + p.desc + "</div>";
-      btn.addEventListener("click", function() {
-        setGoogleMapLocation(p.lat, p.lng, 16);
-      });
+      btn.innerHTML = "<div class='poi-name' style='color:" + p.color + "'>" + p.name + " <span style='font-size:0.85vw;color:#b4c8d8;font-weight:400;'>(" + p.drive.split(" • ")[0] + ")</span></div><div class='poi-meta'>" + p.desc + "</div>";
+      btn.addEventListener("click", function() { selectPlace(idx); });
       listEl.appendChild(btn);
     });
+
+    selectPlace(0);
   }
+
+  // Allow Up / Down arrow keys on LG Remote to cycle through Map places when Map tab is active
+  document.addEventListener("keydown", function(e) {
+    if (document.getElementById("pvvLiveModal")) return;
+    if (btnTabName(currentTabIdx) === "map") {
+      if (e.key === "ArrowDown") { e.preventDefault(); selectPlace(activePoiIdx + 1); }
+      if (e.key === "ArrowUp")   { e.preventDefault(); selectPlace(activePoiIdx - 1); }
+    }
+  });
 </script>
 </body>
 </html>
+
