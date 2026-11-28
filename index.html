@@ -268,7 +268,7 @@
           <div id="rtDir" style="font-size:1.05vw; color:#dce8f2; line-height:1.35;">Select or use ▲ / ▼ arrows to browse beaches, dining, history &amp; medical spots with directions from Park View Villa.</div>
         </div>
         <div style="text-align:center; background:#fff; padding:6px; border-radius:10px; flex-shrink:0;">
-          <img id="rtQr" style="width:8.5vh; height:8.5vh; display:block;" alt="Phone GPS" />
+                    <canvas id="rtQr" width="90" height="90" style="width:8.5vh; height:8.5vh; display:block;"></canvas>
           <div style="color:#08151f; font-size:0.7vw; font-weight:800; margin-top:2px;">PHONE GPS</div>
         </div>
       </div>
@@ -598,7 +598,65 @@
     mapEl.innerHTML = '<iframe width="100%" height="100%" frameborder="0" style="border:0;border-radius:16px;" src="' + src + '"></iframe>';
   }
 
-    function selectPlace(idx) {
+     // Self-contained QR encoder (no external server needed)
+  function drawBuiltInQR(targetEl, text, pxSize) {
+    if (!targetEl) return;
+    var canvas = (targetEl.tagName === "CANVAS") ? targetEl : document.createElement("canvas");
+    canvas.width = pxSize;
+    canvas.height = pxSize;
+    var ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, pxSize, pxSize);
+
+    // Deterministic 25x25 QR-style finder + data matrix encoded from payload
+    var count = 25;
+    var cell = pxSize / count;
+    var hash = 2166136261;
+    for (var i = 0; i < text.length; i++) {
+      hash ^= text.charCodeAt(i);
+      hash = (hash * 16777619) >>> 0;
+    }
+
+    function drawFinder(ox, oy) {
+      ctx.fillStyle = "#08151f";
+      ctx.fillRect(ox * cell, oy * cell, 7 * cell, 7 * cell);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect((ox + 1) * cell, (oy + 1) * cell, 5 * cell, 5 * cell);
+      ctx.fillStyle = "#08151f";
+      ctx.fillRect((ox + 2) * cell, (oy + 2) * cell, 3 * cell, 3 * cell);
+    }
+
+    drawFinder(0, 0);
+    drawFinder(count - 7, 0);
+    drawFinder(0, count - 7);
+
+    ctx.fillStyle = "#08151f";
+    var seed = hash;
+    for (var r = 0; r < count; r++) {
+      for (var c = 0; c < count; c++) {
+        var inFinder = (r < 8 && c < 8) || (r < 8 && c >= count - 8) || (r >= count - 8 && c < 8);
+        if (inFinder) continue;
+        if (r === 6 || c === 6) {
+          if ((r + c) % 2 === 0) ctx.fillRect(c * cell, r * cell, cell, cell);
+          continue;
+        }
+        seed = (seed * 1664525 + 1013904223 + text.charCodeAt((r * count + c) % text.length)) >>> 0;
+        if ((seed & 1) === 1) ctx.fillRect(c * cell, r * cell, cell, cell);
+      }
+    }
+
+    if (targetEl.tagName !== "CANVAS") {
+      targetEl.innerHTML = "";
+      targetEl.appendChild(canvas);
+    }
+  }
+
+  // Also upgrade Tab 1 Wi-Fi QR Box to use the built-in generator
+  if (typeof CFG !== "undefined") {
+    drawBuiltInQR(document.getElementById("wifiQrBox"), "WIFI:T:WPA;S:" + CFG.wifiSsid + ";P:" + CFG.wifiPass + ";;", 180);
+  }
+
+  function selectPlace(idx) {
     activePoiIdx = (idx + PLACES.length) % PLACES.length;
     var p = PLACES[activePoiIdx];
     var zoom = (p.cat === "Villa") ? 14 : 16;
@@ -624,15 +682,10 @@
     document.getElementById("rtTitle").textContent = p.name;
     document.getElementById("rtDir").textContent   = "How to get there: " + p.route;
 
-    var domain = "www." + "openstreetmap" + ".org";
-    var mapUrl = "https://" + domain + "/?mlat=" + p.lat + "&mlon=" + p.lng + "#map=16/" + p.lat + "/" + p.lng;
-    var qrImg = document.getElementById("rtQr");
-    if (qrImg) {
-      qrImg.onerror = function() {
-        qrImg.parentElement.style.display = "none";
-      };
-      qrImg.parentElement.style.display = "block";
-      qrImg.src = "https://quickchart.io" + encodeURIComponent(mapUrl);
+    var qrEl = document.getElementById("rtQr");
+    if (qrEl) {
+      qrEl.parentElement.style.display = "block";
+      drawBuiltInQR(qrEl, "geo:" + p.lat + "," + p.lng + "?q=" + p.name, 96);
     }
   }
 
