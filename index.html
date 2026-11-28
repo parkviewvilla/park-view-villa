@@ -58,109 +58,19 @@
     box-shadow: 0 8px 25px rgba(46, 196, 182, 0.28);
   }
 
-  main { flex-grow: 1; position: relative; min-height: 0; }
-  .tab-pane { display: none; height: 100%; animation: fadeIn 0.25s ease; }
-  .tab-pane.active { display: grid; }
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-
-  .card {
-    background: var(--panel); border: 1px solid rgba(255,255,255,0.12);
-    border-radius: 18px; padding: 2vh 1.8vw;
-    box-shadow: 0 18px 45px rgba(0,0,0,0.35);
-    display: flex; flex-direction: column; justify-content: space-between;
-    min-width: 0; overflow: hidden;
-  }
-  .card h2 { font-size: 1.65vw; color: var(--teal); margin-bottom: 1.2vh; }
-  .card h3 { font-size: 1.25vw; color: var(--gold); margin-bottom: 0.5vh; }
-  .label { font-size: 0.92vw; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08vw; }
-  .val { font-size: 1.45vw; font-weight: 700; margin-top: 0.3vh; word-wrap: break-word; }
-
-  #pane-welcome { grid-template-columns: 1.25fr 0.9fr 1fr; gap: 1.5vw; }
-  .welcome-msg { font-size: 1.3vw; line-height: 1.45; color: #e8f1f8; margin-bottom: 1.2vh; }
-  .qr-box {
-    background: #fff; padding: 10px; border-radius: 14px;
-    width: 17vh; height: 17vh; margin-top: 0.8vh;
-    display: flex; align-items: center; justify-content: center;
-  }
-  .qr-box img { width: 100% !important; height: 100% !important; object-fit: contain; }
-  .quick-stat { background: rgba(255,255,255,0.05); padding: 1.1vh 1.2vw; border-radius: 12px; margin-bottom: 1vh; }
-
-  #pane-manual { grid-template-columns: repeat(3, 1fr); gap: 1.5vw; }
-  .manual-item { margin-bottom: 1.3vh; }
-  .manual-item p { font-size: 1.08vw; line-height: 1.38; color: #dce8f2; }
-
-  #pane-map { grid-template-columns: 1.6fr 1fr; gap: 1.5vw; }
-  #tortolaMap { width: 100%; height: 100%; border-radius: 16px; border: 2px solid rgba(46, 196, 182, 0.4); z-index: 1; }
-  .legend { display: flex; flex-wrap: wrap; gap: 0.9vw; margin-bottom: 1vh; font-size: 1vw; font-weight: 600; }
-  .dot { display: inline-block; width: 0.8vw; height: 0.8vw; border-radius: 50%; margin-right: 0.4vw; vertical-align: middle; }
-  .poi-list { overflow-y: auto; max-height: 52vh; padding-right: 0.4vw; }
-  .poi-btn {
-    width: 100%; text-align: left; background: rgba(255,255,255,0.06);
-    border: 1px solid rgba(255,255,255,0.1); border-radius: 12px;
-    padding: 0.9vh 1vw; margin-bottom: 0.8vh; color: #fff; cursor: pointer;
-    transition: 0.15s;
-  }
-  .poi-btn:hover, .poi-btn:focus { background: rgba(46, 196, 182, 0.22); border-color: var(--teal); outline: none; }
-  .poi-name { font-size: 1.15vw; font-weight: 700; }
-  .poi-meta { font-size: 0.95vw; color: var(--muted); margin-top: 0.2vh; }
-
-  #pane-guide { grid-template-columns: repeat(3, 1fr); gap: 1.5vw; }
-  .rec-entry { margin-bottom: 1.3vh; padding-bottom: 1vh; border-bottom: 1px solid rgba(255,255,255,0.08); }
-  .rec-entry:last-child { border-bottom: none; }
-  .rec-entry p { font-size: 1.08vw; color: var(--muted); line-height: 1.36; margin-top: 0.3vh; }
-
-  #pane-checkout { grid-template-columns: 1.45fr 0.95fr; gap: 1.5vw; }
-  .check-row {
-    display: flex; align-items: flex-start; gap: 1vw; font-size: 1.12vw; line-height: 1.35;
-    background: rgba(255,255,255,0.05); padding: 1vh 1.2vw; border-radius: 12px; margin-bottom: 0.8vh;
-  }
-  .check-num {
-    width: 2vw; height: 2vw; border-radius: 50%; background: var(--teal); color: #06131c;
-    font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 0.1vh;
-  }
-
-  footer {
-    margin-top: 1.3vh; padding: 1vh 1.5vw; border-radius: 12px;
-    background: rgba(46, 196, 182, 0.12); border: 1px solid rgba(46, 196, 182, 0.3);
-    display: flex; justify-content: space-between; font-size: 1.05vw; color: var(--muted);
-  }
-  .gold { color: var(--gold); font-weight: 700; }
-</style>
-</head>
-<body>
-
-<header>
-  <div>
-    <div class="brand-tag">PARK VIEW VILLA • ROMNEY PARK, WEST END, TORTOLA</div>
-    <h1 id="guestTitle">Welcome to Park View Villa!</h1>
-  </div>
-  <div class="clock-wrap" id="clockTrigger" title="Click to edit guest name or Wi-Fi">
-    <div id="clock">12:26 PM</div>
-    <div id="date">Saturday, November 28</div>
-  </div>
-</header>
-
-<nav class="tabs" id="tabBar">
-  <button class="tab-btn active" data-tab="welcome">1. Welcome &amp; Wi-Fi</button>
-  <button class="tab-btn" data-tab="manual">2. House Manual</button>
-  <button class="tab-btn" data-tab="map">3. West End &amp; Tortola Map</button>
-  <button class="tab-btn" data-tab="guide">4. Local Guide</button>
-  <button class="tab-btn" data-tab="checkout">5. Checkout</button>
-</nav>
-
-<main>
+  <main>
   <section class="tab-pane active" id="pane-welcome">
     <div class="card">
       <div>
         <h2>🌴 Island Welcome</h2>
         <p class="welcome-msg" id="welcomeNote">
-          We are delighted to welcome you to <strong>Park View Villa</strong> in Romney Park, West End. Relax in the Caribbean breeze, enjoy the pool, explore nearby beaches and Soper's Hole Marina, and use the tabs above to view our house manual and interactive Tortola map.
+          We are delighted to welcome you to <b>Park View Villa</b> in Romney Park, West End. Relax in the Caribbean breeze, enjoy the pool, explore nearby beaches and Soper's Hole Marina, and use the tabs above to view our house manual and interactive Tortola map.
         </p>
       </div>
       <div>
         <div class="quick-stat">
           <div class="label">Front Door Keypad</div>
-          <div class="val" style="font-size: 24px;">Unlock: 4-Digit Code + <span style="color:var(--gold);">Toledo</span> &nbsp;|&nbsp; Lock: Hit <span style="color:var(--gold);">Toledo</span></div>
+          <div class="val" style="font-size: 1.25vw;">Unlock: 4-Digit Code + <span style="color:var(--gold);">Toledo</span> &nbsp;|&nbsp; Lock: Hit <span style="color:var(--gold);">Toledo</span></div>
         </div>
         <div class="quick-stat">
           <div class="label">Your Host — Dawn (WhatsApp / Call)</div>
@@ -182,7 +92,7 @@
         </div>
       </div>
       <div>
-        <div class="label">Scan With Phone Camera</div>
+        <div class="label">How to Connect</div>
         <div class="qr-box" id="wifiQrBox"></div>
       </div>
     </div>
@@ -213,11 +123,11 @@
         <h2>🏊 Pool Use &amp; Beach Rinse</h2>
         <div class="manual-item">
           <h3>Pool Depth &amp; Safety</h3>
-          <p>Please be careful when using the pool (especially if you are accompanied by young children). While the shallow end is approximately <strong>3 ½ feet deep</strong>, the deep end is approximately <strong>9 feet deep</strong>.</p>
+          <p>Please be careful when using the pool (especially if you are accompanied by young children). While the shallow end is approximately <b>3 ½ feet deep</b>, the deep end is approximately <b>9 feet deep</b>.</p>
         </div>
         <div class="manual-item">
           <h3>Rinse Sand Before Swimming</h3>
-          <p>Please use the <strong>available hose</strong> to wash sand from your person before entering the pool, if you intend to use the pool immediately upon your return from one of our lovely beaches.</p>
+          <p>Please use the <b>available hose</b> to wash sand from your person before entering the pool, if you intend to use the pool immediately upon your return from one of our lovely beaches.</p>
         </div>
       </div>
     </div>
@@ -247,19 +157,18 @@
           <h3>Towels &amp; Quiet Hours</h3>
           <p>Bath and beach towels are provided. Quiet hours are <b>10:00 PM – 8:00 AM</b> out of respect for neighbours.</p>
         </div>
-                <div class="manual-item">
+        <div class="manual-item">
           <h3>Emergency &amp; Healthcare</h3>
-          <p><b>Police / Fire / Ambulance:</b> Dial <b>emergency services</b> or <b>999</b> (Police Direct: <b>311</b>)<br>
+          <p><b>Police / Fire / Ambulance:</b> Dial <b>999</b> (Police Direct: <b>311</b>)<br>
           <b>VISAR (Marine Search &amp; Rescue):</b> <b>(284) 494-4357</b> (VHF Ch. 16)<br>
           <b>B&amp;F Medical Complex (Private):</b> Road Town • <b>(284) 494-2196</b><br>
           <b>Dr. D. Orlando Smith Hospital:</b> Road Town • <b>(284) 852-7500</b></p>
         </div>
-
       </div>
     </div>
   </section>
 
-    <section class="tab-pane" id="pane-map">
+  <section class="tab-pane" id="pane-map">
     <div class="card" style="padding: 1.2vh 1vw; position: relative;">
       <div id="tortolaMap"></div>
       <div id="routeBanner" style="position:absolute; left:1.8vw; right:1.8vw; bottom:2.2vh; z-index:20; background:rgba(8,21,31,0.94); border:2px solid #2ec4b6; border-radius:14px; padding:1.3vh 1.5vw; display:flex; justify-content:space-between; align-items:center; gap:1.2vw; box-shadow:0 12px 30px rgba(0,0,0,0.65);">
@@ -373,7 +282,7 @@
           <div class="val">3 Minutes Downhill</div>
         </div>
       </div>
-      <p style="font-size: 24px; color: var(--gold);">Thank you and safe travels — we hope you enjoyed your stay at Park View Villa!</p>
+      <p style="font-size: 1.25vw; color: var(--gold);">Thank you and safe travels — we hope you enjoyed your stay at Park View Villa!</p>
     </div>
   </section>
 </main>
