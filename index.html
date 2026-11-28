@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1920, height=1080, initial-scale=1.0">
+<title>Park View Villa — Guest Welcome</title>
+<link rel="stylesheet" href="https://unpkg.com" />
+<script src="https://unpkg.com"></script>
+<style>
+  :root {
+    --bg: #08151f;
+    --panel: rgba(15, 34, 49, 0.92);
+    --teal: #2ec4b6;
+    --gold: #ffbf69;
+    --coral: #ff6b6b;
+    --text: #ffffff;
+    --muted: #b4c8d8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1920px; height: 1080px; overflow: hidden;
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    background: radial-gradient(circle at 85% 15%, #16425b 0%, #07121b 70%);
+    color: var(--text);
+    display: flex; flex-direction: column;
+    padding: 40px 64px;
+  }
+
+  header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-bottom: 22px; border-bottom: 2px solid rgba(46, 196, 182, 0.3);
+  }
+  .brand-tag { font-size: 22px; letter-spacing: 3px; text-transform: uppercase; color: var(--teal); font-weight: 700; }
+  h1 { font-size: 56px; font-weight: 700; margin-top: 4px; }
+  .clock-wrap { text-align: right; cursor: pointer; padding: 8px 16px; border-radius: 14px; border: 1px solid transparent; transition: 0.2s; }
+  .clock-wrap:hover { background: rgba(46, 196, 182, 0.14); border-color: var(--teal); }
+  #clock { font-size: 52px; font-weight: 300; color: var(--gold); }
+  #date { font-size: 22px; color: var(--muted); }
+
+  nav.tabs {
+    display: flex; gap: 18px; margin: 24px 0;
+  }
+  .tab-btn {
+    flex: 1; padding: 18px 20px; border-radius: 16px;
+    background: var(--panel); border: 2px solid rgba(255,255,255,0.12);
+    color: var(--muted); font-size: 25px; font-weight: 700;
+    cursor: pointer; transition: all 0.2s ease; text-align: center;
+  }
+  .tab-btn:hover, .tab-btn:focus {
+    outline: none; border-color: var(--gold); color: #fff; transform: translateY(-2px);
+  }
+  .tab-btn.active {
+    background: linear-gradient(135deg, #1b5e7a 0%, #144559 100%);
+    border-color: var(--teal); color: #fff;
+    box-shadow: 0 8px 25px rgba(46, 196, 182, 0.28);
+  }
+
+  main { flex-grow: 1; position: relative; }
+  .tab-pane { display: none; height: 100%; animation: fadeIn 0.25s ease; }
+  .tab-pane.active { display: grid; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  .card {
+    background: var(--panel); border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 22px; padding: 34px;
+    box-shadow: 0 18px 45px rgba(0,0,0,0.35);
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .card h2 { font-size: 32px; color: var(--teal); margin-bottom: 18px; }
+  .card h3 { font-size: 25px; color: var(--gold); margin-bottom: 8px; }
+  .label { font-size: 18px; color: var(--muted); text-transform: uppercase; letter-spacing: 1.5px; }
+  .val { font-size: 29px; font-weight: 700; margin-top: 4px; }
+
+  #pane-welcome { grid-template-columns: 1.25fr 0.9fr 1fr; gap: 30px; }
+  .welcome-msg { font-size: 26px; line-height: 1.48; color: #e8f1f8; margin-bottom: 20px; }
+  .qr-box {
+    background: #fff; padding: 14px; border-radius: 16px;
+    width: 210px; height: 210px; margin-top: 12px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .quick-stat { background: rgba(255,255,255,0.05); padding: 16px 22px; border-radius: 14px; margin-bottom: 14px; }
+
+  #pane-manual { grid-template-columns: repeat(3, 1fr); gap: 28px; }
+  .manual-item { margin-bottom: 22px; }
+  .manual-item p { font-size: 21px; line-height: 1.42; color: #dce8f2; }
+
+  #pane-map { grid-template-columns: 1.65fr 1fr; gap: 28px; }
+  #tortolaMap { width: 100%; height: 100%; border-radius: 20px; border: 2px solid rgba(46, 196, 182, 0.4); z-index: 1; }
+  .legend { display: flex; gap: 20px; margin-bottom: 14px; font-size: 20px; font-weight: 600; }
+  .dot { display: inline-block; width: 16px; height: 16px; border-radius: 50%; margin-right: 8px; vertical-align: middle; }
+  .poi-list { overflow-y: auto; max-height: 560px; padding-right: 8px; }
+  .poi-btn {
+    width: 100%; text-align: left; background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1); border-radius: 14px;
+    padding: 14px 18px; margin-bottom: 12px; color: #fff; cursor: pointer;
+    transition: 0.15s;
+  }
+  .poi-btn:hover, .poi-btn:focus { background: rgba(46, 196, 182, 0.22); border-color: var(--teal); outline: none; }
+  .poi-name { font-size: 23px; font-weight: 700; }
+  .poi-meta { font-size: 19px; color: var(--muted); margin-top: 3px; }
+
+  #pane-guide { grid-template-columns: repeat(3, 1fr); gap: 28px; }
+  .rec-entry { margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+  .rec-entry:last-child { border-bottom: none; }
+  .rec-entry p { font-size: 21px; color: var(--muted); line-height: 1.38; margin-top: 4px; }
+
+  #pane-checkout { grid-template-columns: 1.45fr 0.95fr; gap: 30px; }
+  .check-row {
+    display: flex; align-items: flex-start; gap: 18px; font-size: 23px; line-height: 1.38;
+    background: rgba(255,255,255,0.05); padding: 16px 22px; border-radius: 16px; margin-bottom: 12px;
+  }
+  .check-num {
+    width: 40px; height: 40px; border-radius: 50%; background: var(--teal); color: #06131c;
+    font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px;
+  }
+
+  footer {
+    margin-top: 20px; padding: 16px 28px; border-radius: 14px;
+    background: rgba(46, 196, 182, 0.12); border: 1px solid rgba(46, 196, 182, 0.3);
+    display: flex; justify-content: space-between; font-size: 22px; color: var(--muted);
+  }
+  .gold { color: var(--gold); font-weight: 700; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="brand-tag">PARK VIEW VILLA • ROMNEY PARK, WEST END, TORTOLA</div>
+    <h1 id="guestTitle">Welcome to Park View Villa!</h1>
+  </div>
+  <div class="clock-wrap" id="clockTrigger" title="Click to edit guest name or Wi-Fi">
+    <div id="clock">12:26 PM</div>
+    <div id="date">Saturday, November 28</div>
+  </div>
+</header>
+
+<nav class="tabs" id="tabBar">
+  <button class="tab-btn active" data-tab="welcome">1. Welcome &amp; Wi-Fi</button>
+  <button class="tab-btn" data-tab="manual">2. House Manual</button>
+  <button class="tab-btn" data-tab="map">3. West End &amp; Tortola Map</button>
+  <button class="tab-btn" data-tab="guide">4. Local Guide</button>
+  <button class="tab-btn" data-tab="checkout">5. Checkout</button>
+</nav>
+
+<main>
+  <section class="tab-pane active" id="pane-welcome">
+    <div class="card">
+      <div>
+        <h2>🌴 Island Welcome</h2>
+        <p class="welcome-msg" id="welcomeNote">
+          We are delighted to welcome you to <strong>Park View Villa</strong> in Romney Park, West End. Relax in the Caribbean breeze, enjoy the pool, explore nearby beaches and Soper's Hole Marina, and use the tabs above to view our house manual and interactive Tortola map.
+        </p>
+      </div>
+      <div>
+        <div class="quick-stat">
+          <div class="label">Front Door Keypad</div>
+          <div class="val" style="font-size: 24px;">Unlock: 4-Digit Code + <span style="color:var(--gold);">Toledo</span> &nbsp;|&nbsp; Lock: Hit <span style="color:var(--gold);">Toledo</span></div>
+        </div>
+        <div class="quick-stat">
+          <div class="label">Your Host — Dawn (WhatsApp / Call)</div>
+          <div class="val" id="hostPhone">284 340 8648</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div>
+        <h2>📶 Villa Wi-Fi</h2>
+        <div class="quick-stat">
+          <div class="label">Network (SSID)</div>
+          <div class="val" id="wifiSsid">ParkViewVilla_Guest</div>
+        </div>
+        <div class="quick-stat">
+          <div class="label">Password</div>
+          <div class="val" id="wifiPass">Fill_In_Later</div>
+        </div>
+      </div>
+      <div>
+        <div class="label">Scan With Phone Camera</div>
+        <div class="qr-box" id="wifiQrBox"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div>
+        <h2>🧭 West End Highlights</h2>
+        <div class="quick-stat">
+          <div class="label">Check-Out Time</div>
+          <div class="val" id="checkoutTime">11:00 AM</div>
+        </div>
+        <div class="quick-stat">
+          <div class="label">Soper's Hole Marina &amp; Ferry</div>
+          <div class="val">3 Mins Downhill</div>
+        </div>
+        <div class="quick-stat">
+          <div class="label">Long Bay &amp; Smuggler's Cove</div>
+          <div class="val">6 – 7 Mins West</div>
+        </div>
+      </div>
+      <div class="label">Tip: Click the Clock top-right to edit Guest Name or Wi-Fi</div>
+    </div>
+  </section>
+
+  <section class="tab-pane" id="pane-manual">
+    <div class="card">
+      <div>
+        <h2>🏊 Pool Use &amp; Beach Rinse</h2>
+        <div class="manual-item">
+          <h3>Pool Depth &amp; Safety</h3>
+          <p>Please be careful when using the pool (especially if you are accompanied by young children). While the shallow end is approximately <strong>3 ½ feet deep</strong>, the deep end is approximately <strong>9 feet deep</strong>.</p>
+        </div>
+        <div class="manual-item">
+          <h3>Rinse Sand Before Swimming</h3>
+          <p>Please use the <strong>available hose</strong> to wash sand from your person before entering the pool, if you intend to use the pool immediately upon your return from one of our lovely beaches.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div>
+        <h2>🔐 Keypad, A/C &amp; Parking</h2>
+        <div class="manual-item">
+          <h3>Toledo Keypad &amp; Parking</h3>
+          <p>Enter your 4-digit code and hit <b>Toledo</b> to open; simply hit <b>Toledo</b> to lock when leaving. You may park in either of the <b>two parking spots</b> (remember driving in the BVI is on the <b>left</b>!).</p>
+        </div>
+        <div class="manual-item">
+          <h3>Air Conditioning</h3>
+          <p>Set A/C units to <b>72°F (22°C)</b> and keep all sliding glass doors and windows closed while A/C is running.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div>
+        <h2>💧 Water, Towels &amp; Emergency</h2>
+        <div class="manual-item">
+          <h3>Cistern Water &amp; Dishes</h3>
+          <p>Park View Villa uses purified rainwater cisterns—please conserve water. Leave washed dishes on the <b>dish drainer</b> rather than putting them away in cupboards.</p>
+        </div>
+        <div class="manual-item">
+          <h3>Towels &amp; Quiet Hours</h3>
+          <p>Bath and beach towels are provided. Quiet hours are <b>10:00 PM – 8:00 AM</b> out of respect for neighbours.</p>
+        </div>
+        <div class="manual-item">
+          <h3>Emergency &amp; Healthcare</h3>
+          <p><b>Police / Fire / Ambulance:</b> Contact emergency services<br>
+          <b>B&amp;F Medical Complex (Private):</b> Road Town • <b>(284) 494-2196</b><br>
+          <b>Dr. D. Orlando Smith Hospital:</b> Road Town • <b>(284) 852-7500</b></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tab-pane" id="pane-map">
+    <div class="card" style="padding: 20px;">
+      <div id="tortolaMap"></div>
+    </div>
+    <div class="card">
+      <div>
+        <h2>🗺️ Explore Around Romney Park</h2>
+        <div class="legend">
+          <span><i class="dot" style="background:#2ec4b6;"></i>Beaches</span>
+          <span><i class="dot" style="background:#ffbf69;"></i>Dining</span>
+          <span><i class="dot" style="background:#ff6b6b;"></i>History</span>
+        </div>
+        <div class="poi-list" id="poiList"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tab-pane" id="pane-guide">
+    <div class="card">
+      <div>
+        <h2>🏖️ West End &amp; North Shore Beaches</h2>
+        <div class="rec-entry">
+          <h3>Long Bay Beach, West End (6 mins)</h3>
+          <p>Close-by natural bay with seasonal sand; no palms for shade, so bring a hat or beach umbrella.</p>
+        </div>
+        <div class="rec-entry">
+          <h3>Smuggler's Cove (7 mins)</h3>
+          <p>Secluded, crystal-clear snorkelling cove tucked behind Belmont at the western tip.</p>
+        </div>
+        <div class="rec-entry">
+          <h3>Cane Garden Bay (15 mins)</h3>
+          <p>Lively North Shore crescent bay with palm shade, beach bars, and paddleboards.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div>
+        <h2>🍽️ Dining &amp; Marina Spots</h2>
+        <div class="rec-entry">
+          <h3>Omar's Fusion &amp; Cafe (3 mins)</h3>
+          <p>Waterfront breakfast, roti, fresh seafood, and cocktails right at Soper's Hole Marina.</p>
+        </div>
+        <div class="rec-entry">
+          <h3>Sebastian's on the Beach (6 mins)</h3>
+          <p>Relaxed beachfront dining at Little Apple Bay overlooking Jost Van Dyke.</p>
+        </div>
+        <div class="rec-entry">
+          <h3>Bananakeet Café (8 mins)</h3>
+          <p>Hilltop sunset cocktails and Caribbean-international dinner above Carrot Bay.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div>
+        <h2>🏛️ Historical Landmarks</h2>
+        <div class="rec-entry">
+          <h3>Fort Recovery (5 mins)</h3>
+          <p>17th-century circular Dutch stone watchtower on the West End waterfront.</p>
+        </div>
+        <div class="rec-entry">
+          <h3>Callwood Rum Distillery (15 mins)</h3>
+          <p>Historic stone distillery in Cane Garden Bay producing traditional cane rum for over 200 years.</p>
+        </div>
+        <div class="rec-entry">
+          <h3>Mount Healthy Windmill (20 mins)</h3>
+          <p>18th-century stone sugar mill ruins set inside a scenic National Park.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tab-pane" id="pane-checkout">
+    <div class="card">
+      <div>
+        <h2>✅ Easy 5-Step Checkout</h2>
+        <div class="check-row"><div class="check-num">1</div><div>Gather all personal belongings, passports, and phone chargers.</div></div>
+        <div class="check-row"><div class="check-num">2</div><div>Place used bath and beach towels in the bathroom laundry hamper.</div></div>
+        <div class="check-row"><div class="check-num">3</div><div>Wash any used dishes/pots/pans/cups/utensils and place onto the dish drainer and leave them there please (do not place in the cupboards or drawers) and dispose of trash in the outdoor/roadside bin.</div></div>
+        <div class="check-row"><div class="check-num">4</div><div>Turn off all A/C units, lights, and ceiling fans, and lock all sliding doors.</div></div>
+        <div class="check-row"><div class="check-num">5</div><div>Hit <b>"Toledo"</b> on the keypad after closing the door and please message us — thank you and safe travels, we hope you enjoyed your stay at Park View Villa!</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div>
+        <h2>⛴️ Departure &amp; Host Contact</h2>
+        <div class="quick-stat">
+          <div class="label">Standard Check-Out</div>
+          <div class="val" id="checkoutTime2">11:00 AM</div>
+        </div>
+        <div class="quick-stat">
+          <div class="label">Message Dawn Upon Departure</div>
+          <div class="val" id="hostPhone2">284 340 8648</div>
+        </div>
+        <div class="quick-stat">
+          <div class="label">West End Ferry Terminal (Soper's Hole)</div>
+          <div class="val">3 Minutes Downhill</div>
+        </div>
+      </div>
+      <p style="font-size: 24px; color: var(--gold);">Thank you and safe travels — we hope you enjoyed your stay at Park View Villa!</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div>Park View Villa • Romney Park, West End, Tortola, BVI • Host: Dawn (284 340 8648)</div>
+  <div>Press <span class="gold">◀ / ▶</span> to Switch Tabs • Press <span class="gold">HOME</span> for TV &amp; Streaming Apps</div>
+</footer>
+
+<script>
+  function tick() {
+    var now = new Date();
+    var c = document.getElementById("clock");
+    var d = document.getElementById("date");
+    if (c) c.textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    if (d) d.textContent = now.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' });
+  }
+  tick();
+  setInterval(tick, 1000);
+
+  var CFG = {
+    guest:    "Welcome to Park View Villa!",
+    wifiSsid: "ParkViewVilla_Guest",
+    wifiPass: "Fill_In_Later",
+    checkout: "11:00 AM",
+    phone:    "284 340 8648",
+    note:     ""
+  };
+
+  try {
+    var params = new URLSearchParams(window.location.search);
+    var saved = JSON.parse(localStorage.getItem("parkViewVillaConfig") || "{}");
+    CFG.guest    = params.get("guest")    || saved.guest    || CFG.guest;
+    CFG.wifiSsid = params.get("ssid")     || saved.wifiSsid || CFG.wifiSsid;
+    CFG.wifiPass = params.get("pass")     || saved.wifiPass || CFG.wifiPass;
+    CFG.checkout = params.get("checkout") || saved.checkout || CFG.checkout;
+    CFG.phone    = params.get("phone")    || saved.phone    || CFG.phone;
+    CFG.note     = params.get("note")     || saved.note     || CFG.note;
+  } catch (err) {}
+
+  function renderWifiQR(ssid, pass) {
+    var qrBox = document.getElementById("wifiQrBox");
+    if (!qrBox) return;
+    var payload = "WIFI:T:WPA;S:" + ssid + ";P:" + pass + ";;";
+    var img = document.createElement("img");
+    img.style.width = "182px";
+    img.style.height = "182px";
+    img.alt = "Wi-Fi QR Code";
+    img.src = "https://qrserver.com" + encodeURIComponent(payload);
+    img.onerror = function() {
+      qrBox.innerHTML = "<div style='color:#08151f;text-align:center;font-weight:700;font-size:15px;padding:12px;'>WI-FI READY<br><span style='font-size:12px;font-weight:400;'>Join network shown above</span></div>";
+    };
+    qrBox.innerHTML = "";
+    qrBox.appendChild(img);
+  }
+
+  function applyConfig() {
+    try { localStorage.setItem("parkViewVillaConfig", JSON.stringify(CFG)); } catch (err) {}
+    document.getElementById("guestTitle").textContent    = CFG.guest;
+    document.getElementById("wifiSsid").textContent      = CFG.wifiSsid;
+    document.getElementById("wifiPass").textContent      = CFG.wifiPass;
+    document.getElementById("checkoutTime").textContent  = CFG.checkout;
+    document.getElementById("checkoutTime2").textContent = CFG.checkout;
+    document.getElementById("hostPhone").textContent     = CFG.phone;
+    document.getElementById("hostPhone2").textContent    = CFG.phone;
+    if (CFG.note) document.getElementById("welcomeNote").textContent = CFG.note;
+    renderWifiQR(CFG.wifiSsid, CFG.wifiPass);
+  }
+  applyConfig();
+
+  function openEditModal() {
+    var existing = document.getElementById("pvvLiveModal");
+    if (existing) existing.remove();
+
+    var overlay = document.createElement("div");
+    overlay.id = "pvvLiveModal";
+    overlay.style.cssText = "position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(4,10,16,0.9);z-index:99999;display:flex;align-items:center;justify-content:center;";
+
+    var card = document.createElement("div");
+    card.style.cssText = "width:680px;background:#12283a;border:2px solid #2ec4b6;border-radius:24px;padding:36px;box-shadow:0 25px 60px rgba(0,0,0,0.7);color:#fff;font-family:sans-serif;";
+
+    var title = document.createElement("h2");
+    title.textContent = "Quick Guest & Wi-Fi Setup";
+    title.style.cssText = "color:#2ec4b6;font-size:32px;margin-bottom:18px;";
+    card.appendChild(title);
+
+    var specs = [
+      { id: "liveGuest",    label: "Guest Welcome Greeting", val: CFG.guest },
+      { id: "liveSsid",     label: "Wi-Fi Network (SSID)",   val: CFG.wifiSsid },
+      { id: "livePass",     label: "Wi-Fi Password",         val: CFG.wifiPass },
+      { id: "liveCheckout", label: "Check-Out Time",         val: CFG.checkout }
+    ];
+    specs.forEach(function(item) {
+      var lbl = document.createElement("label");
+      lbl.textContent = item.label;
+      lbl.style.cssText = "display:block;color:#ffbf69;font-size:18px;margin:14px 0 6px;font-weight:700;";
+      var inp = document.createElement("input");
+      inp.id = item.id;
+      inp.type = "text";
+      inp.value = item.val;
+      inp.style.cssText = "width:100%;padding:14px 16px;border-radius:12px;border:1px solid rgba(255,255,255,0.25);background:#08151f;color:#fff;font-size:22px;";
+      card.appendChild(lbl);
+      card.appendChild(inp);
+    });
+
+    var btnRow = document.createElement("div");
+    btnRow.style.cssText = "display:flex;gap:16px;margin-top:26px;";
+
+    var saveBtn = document.createElement("button");
+    saveBtn.type = "button";
+    saveBtn.textContent = "Save to Screen";
+    saveBtn.style.cssText = "flex:1;padding:16px;border-radius:12px;border:none;background:#2ec4b6;color:#06131c;font-size:22px;font-weight:800;cursor:pointer;";
+    saveBtn.onclick = function() {
+      CFG.guest    = document.getElementById("liveGuest").value    || "Welcome to Park View Villa!";
+      CFG.wifiSsid = document.getElementById("liveSsid").value     || "ParkViewVilla_Guest";
+      CFG.wifiPass = document.getElementById("livePass").value     || "Fill_In_Later";
+      CFG.checkout = document.getElementById("liveCheckout").value || "11:00 AM";
+      applyConfig();
+      overlay.remove();
+    };
+
+    var cancelBtn = document.createElement("button");
+    cancelBtn.type = "button";
+    cancelBtn.textContent = "Cancel";
+    cancelBtn.style.cssText = "flex:1;padding:16px;border-radius:12px;border:none;background:#334859;color:#fff;font-size:22px;font-weight:800;cursor:pointer;";
+    cancelBtn.onclick = function() { overlay.remove(); };
+
+    btnRow.appendChild(saveBtn);
+    btnRow.appendChild(cancelBtn);
+    card.appendChild(btnRow);
+    overlay.appendChild(card);
+    document.body.appendChild(overlay);
+  }
+
+  ["clockTrigger", "clock", "date"].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) {
+      el.style.cursor = "pointer";
+      el.addEventListener("click", function(e) {
+        e.stopPropagation();
+        openEditModal();
+      });
+    }
+  });
+
+  var tabBtns  = Array.prototype.slice.call(document.querySelectorAll(".tab-btn"));
+  var tabPanes = Array.prototype.slice.call(document.querySelectorAll(".tab-pane"));
+  var currentTabIdx = 0;
+  var mapInitialized = false;
+  var mapInstance = null;
+
+  function btnTabName(idx) {
+    var found = "";
+    tabBtns.forEach(function(b, i) { if (i === idx) found = b.getAttribute("data-tab"); });
+    return found;
+  }
+
+  function activateTab(idx) {
+    currentTabIdx = (idx + tabBtns.length) % tabBtns.length;
+    tabBtns.forEach(function(btn, i) { btn.classList.toggle("active", i === currentTabIdx); });
+    tabPanes.forEach(function(pane, i) {
+      pane.classList.toggle("active", i === currentTabIdx);
+      if (i === currentTabIdx && btnTabName(i) === "map") {
+        if (!mapInitialized) initTortolaMap();
+        else if (mapInstance) setTimeout(function() { mapInstance.invalidateSize(); }, 150);
+      }
+    });
+  }
+
+  tabBtns.forEach(function(btn, idx) {
+    btn.addEventListener("click", function() { activateTab(idx); });
+  });
+
+  document.addEventListener("keydown", function(e) {
+    if (document.getElementById("pvvLiveModal")) return;
+    if (e.key === "ArrowRight") activateTab(currentTabIdx + 1);
+    if (e.key === "ArrowLeft")  activateTab(currentTabIdx - 1);
+  });
+
+  var PLACES = [
+    { name: "Park View Villa (Home)",    cat: "Villa",   color: "#ffffff", lat: 18.3962, lng: -64.6968, desc: "Romney Park, West End — Your Home Base" },
+    { name: "Long Bay Beach (West End)", cat: "Beach",   color: "#2ec4b6", lat: 18.3975142, lng: -64.6931424, desc: "6 mins • Seasonal sand; no palms for shade" },
+    { name: "Smuggler's Cove Beach",     cat: "Beach",   color: "#2ec4b6", lat: 18.3934467, lng: -64.7014981, desc: "7 mins • Secluded calm snorkelling cove" },
+    { name: "Cane Garden Bay Beach",     cat: "Beach",   color: "#2ec4b6", lat: 18.4255830, lng: -64.6572769, desc: "15 mins • Iconic North Shore bay with palm shade" },
+    { name: "Brewer's Bay Beach",        cat: "Beach",   color: "#2ec4b6", lat: 18.4407395, lng: -64.6479575, desc: "20 mins • Quiet coral reef snorkelling bay" },
+    { name: "Omar's Fusion & Cafe",      cat: "Dining",  color: "#ffbf69", lat: 18.3863636, lng: -64.6988769, desc: "3 mins • Waterfront dining at Soper's Hole" },
+    { name: "Pusser's Landing",          cat: "Dining",  color: "#ffbf69", lat: 18.3847604, lng: -64.7013838, desc: "3 mins • Marina-front drinks & Caribbean fare" },
+    { name: "Sebastian's on the Beach",  cat: "Dining",  color: "#ffbf69", lat: 18.3987498, lng: -64.6820303, desc: "6 mins • Oceanfront dining at Little Apple Bay" },
+    { name: "Bananakeet Café",           cat: "Dining",  color: "#ffbf69", lat: 18.4164431, lng: -64.6702028, desc: "8 mins • Sunset hilltop terrace & dinner" },
+    { name: "D'Coal Pot Restaurant",     cat: "Dining",  color: "#ffbf69", lat: 18.4093737, lng: -64.6719774, desc: "9 mins • Authentic BVI local cuisine in Carrot Bay" },
+    { name: "Fort Recovery",             cat: "History", color: "#ff6b6b", lat: 18.3864807, lng: -64.6755776, desc: "5 mins • 17th-century Dutch stone watchtower" },
+    { name: "Callwood Rum Distillery",   cat: "History", color: "#ff6b6b", lat: 18.4223909, lng: -64.6581841, desc: "15 mins • Historic 18th-century cane rum distillery" },
+    { name: "Mt. Healthy Windmill",      cat: "History", color: "#ff6b6b", lat: 18.4452279, lng: -64.6306351, desc: "20 mins • 18th-century stone sugar mill ruins" },
+    { name: "HM Prison Museum",          cat: "History", color: "#ff6b6b", lat: 18.4218944, lng: -64.6203422, desc: "22 mins • Historic 1774 Road Town museum" },
+    { name: "B&F Medical Complex (Private)", cat: "Medical", color: "#4ea8de", lat: 18.4284420, lng: -64.6167120, desc: "22 mins • Private Urgent Care & Pharmacy • (284) 494-2196" },
+    { name: "Dr. D. Orlando Smith Hospital", cat: "Medical", color: "#4ea8de", lat: 18.4168970, lng: -64.6191027, desc: "22 mins • 24/7 Emergency Room (emergency services) • (284) 852-7500" }
+  ];
+
+  function setGoogleMapLocation(lat, lng, zoom) {
+    var mapEl = document.getElementById("tortolaMap");
+    if (!mapEl) return;
+    var span = (zoom >= 16) ? 0.008 : 0.035;
+    var minLng = (lng - span).toFixed(5);
+    var minLat = (lat - span * 0.65).toFixed(5);
+    var maxLng = (lng + span).toFixed(5);
+    var maxLat = (lat + span * 0.65).toFixed(5);
+    var domain = "www." + "openstreetmap" + ".org";
+    var src = "https://" + domain + "/export/embed.html?bbox=" + minLng + "%2C" + minLat + "%2C" + maxLng + "%2C" + maxLat + "&layer=mapnik&marker=" + lat + "%2C" + lng;
+    mapEl.innerHTML = '<iframe width="100%" height="100%" frameborder="0" style="border:0;border-radius:18px;" src="' + src + '"></iframe>';
+  }
+
+  function initTortolaMap() {
+    mapInitialized = true;
+    var listEl = document.getElementById("poiList");
+    listEl.innerHTML = "";
+
+    setGoogleMapLocation(18.3962, -64.6968, 14);
+
+    PLACES.forEach(function(p) {
+      var btn = document.createElement("button");
+      btn.className = "poi-btn";
+      btn.innerHTML = "<div class='poi-name' style='color:" + p.color + "'>" + p.name + "</div><div class='poi-meta'>" + p.desc + "</div>";
+      btn.addEventListener("click", function() {
+        setGoogleMapLocation(p.lat, p.lng, 16);
+      });
+      listEl.appendChild(btn);
+    });
+  }
+</script>
+</body>
+</html>
