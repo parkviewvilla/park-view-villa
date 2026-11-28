@@ -370,12 +370,12 @@
 </footer>
 
 <script>
-  function tick() {
+   function tick() {
     var now = new Date();
     var c = document.getElementById("clock");
     var d = document.getElementById("date");
-    if (c) c.textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    if (d) d.textContent = now.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' });
+    if (c) c.textContent = now.toLocaleTimeString("en-US", { timeZone: "America/Tortola", hour: "2-digit", minute: "2-digit" });
+    if (d) d.textContent = now.toLocaleDateString("en-US", { timeZone: "America/Tortola", weekday: "long", month: "long", day: "numeric" });
   }
   tick();
   setInterval(tick, 1000);
