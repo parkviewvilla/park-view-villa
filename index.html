@@ -270,8 +270,12 @@
           <div id="rtDir" style="font-size:1.05vw; color:#dce8f2; line-height:1.35;">Select or use ▲ / ▼ arrows to browse beaches, dining, history &amp; medical spots with directions from Park View Villa.</div>
         </div>
         <div style="text-align:center; background:#fff; padding:6px; border-radius:10px; flex-shrink:0;">
-                         <div id="rtQr" style="width:8.5vh; height:8.5vh; display:flex; align-items:center; justify-content:center;"></div>
-          <div style="color:#08151f; font-size:0.7vw; font-weight:800; margin-top:2px;">PHONE GPS</div>
+                                 <div style="text-align:right; background:rgba(46,196,182,0.14); border:1px solid #2ec4b6; padding:1vh 1.2vw; border-radius:12px; flex-shrink:0;">
+          <div style="color:#2ec4b6; font-size:0.8vw; font-weight:800; letter-spacing:0.08vw;">GPS COORDINATES</div>
+          <div id="rtCoords" style="color:#fff; font-size:1.15vw; font-weight:700; margin-top:0.2vh; font-family:monospace;">18.3962, -64.6968</div>
+          <div style="color:#ffbf69; font-size:0.8vw; margin-top:0.2vh;">Search Name in Apple / Google Maps</div>
+        </div>
+
         </div>
       </div>
     </div>
@@ -672,11 +676,9 @@
     document.getElementById("rtTitle").textContent = p.name;
     document.getElementById("rtDir").textContent   = "How to get there: " + p.route;
 
-    var qrEl = document.getElementById("rtQr");
-    if (qrEl) {
-      qrEl.parentElement.style.display = "block";
-      var navUrl = "https://www." + "openstreetmap" + ".org/?mlat=" + p.lat + "&mlon=" + p.lng + "#map=16/" + p.lat + "/" + p.lng;
-      drawRealQR(qrEl, navUrl, 160);
+      var coordEl = document.getElementById("rtCoords");
+    if (coordEl) {
+      coordEl.textContent = p.lat.toFixed(4) + ", " + p.lng.toFixed(4);
     }
   }
 
