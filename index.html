@@ -598,7 +598,7 @@
     mapEl.innerHTML = '<iframe width="100%" height="100%" frameborder="0" style="border:0;border-radius:16px;" src="' + src + '"></iframe>';
   }
 
-  function selectPlace(idx) {
+    function selectPlace(idx) {
     activePoiIdx = (idx + PLACES.length) % PLACES.length;
     var p = PLACES[activePoiIdx];
     var zoom = (p.cat === "Villa") ? 14 : 16;
@@ -624,11 +624,15 @@
     document.getElementById("rtTitle").textContent = p.name;
     document.getElementById("rtDir").textContent   = "How to get there: " + p.route;
 
-    // Generate Phone GPS QR (geo URI works natively on iOS & Android Maps)
-    var geoUri = "geo:" + p.lat + "," + p.lng + "?q=" + p.lat + "," + p.lng + "(" + encodeURIComponent(p.name) + ")";
+    var domain = "www." + "openstreetmap" + ".org";
+    var mapUrl = "https://" + domain + "/?mlat=" + p.lat + "&mlon=" + p.lng + "#map=16/" + p.lat + "/" + p.lng;
     var qrImg = document.getElementById("rtQr");
     if (qrImg) {
-      qrImg.src = "https://qrserver.com" + encodeURIComponent(geoUri);
+      qrImg.onerror = function() {
+        qrImg.parentElement.style.display = "none";
+      };
+      qrImg.parentElement.style.display = "block";
+      qrImg.src = "https://quickchart.io" + encodeURIComponent(mapUrl);
     }
   }
 
@@ -640,7 +644,7 @@
     PLACES.forEach(function(p, idx) {
       var btn = document.createElement("button");
       btn.className = "poi-btn";
-      btn.innerHTML = "<div class='poi-name' style='color:" + p.color + "'>" + p.name + " <span style='font-size:0.85vw;color:#b4c8d8;font-weight:400;'>(" + p.drive.split(" • ")[0] + ")</span></div><div class='poi-meta'>" + p.desc + "</div>";
+      btn.innerHTML = "<div class='poi-name' style='color:" + p.color + "'>" + p.name + "</div><div class='poi-meta'>" + p.drive + " from Park View Villa</div>";
       btn.addEventListener("click", function() { selectPlace(idx); });
       listEl.appendChild(btn);
     });
@@ -648,7 +652,6 @@
     selectPlace(0);
   }
 
-  // Allow Up / Down arrow keys on LG Remote to cycle through Map places when Map tab is active
   document.addEventListener("keydown", function(e) {
     if (document.getElementById("pvvLiveModal")) return;
     if (btnTabName(currentTabIdx) === "map") {
@@ -659,4 +662,3 @@
 </script>
 </body>
 </html>
-
