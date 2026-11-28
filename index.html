@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=1920, height=1080, initial-scale=1.0">
 <title>Park View Villa — Guest Welcome</title>
+  <script src="qrcode.min.js"></script>
   <script src="https://cloudflare.com"></script>
 <link rel="stylesheet" href="https://unpkg.com" />
 <script src="https://unpkg.com"></script>
@@ -601,155 +602,12 @@
 
      // Self-contained QR encoder (no external server needed)
    // 100% Self-Contained ISO-18004 QR Code Generator (Zero External Servers)
-    function buildQRMatrix(text) {
-    var bytes = [];
-    for (var i = 0; i < text.length; i++) {
-      var c = text.charCodeAt(i);
-      if (c < 128) bytes.push(c);
-      else if (c < 2048) { bytes.push(192 | (c >> 6)); bytes.push(128 | (c & 63)); }
-      else { bytes.push(224 | (c >> 12)); bytes.push(128 | ((c >> 6) & 63)); bytes.push(128 | (c & 63)); }
-    }
-    var size = 41, totalData = 136, eccLen = 36;
-    if (bytes.length > 132) bytes = bytes.slice(0, 132);
-
-    var bits = [];
-    function pushBits(val, len) {
-      for (var b = len - 1; b >= 0; b--) bits.push((val >> b) & 1);
-    }
-    pushBits(4, 4);
-    pushBits(bytes.length, 8);
-    for (var j = 0; j < bytes.length; j++) pushBits(bytes[j], 8);
-    pushBits(0, 4);
-    while (bits.length % 8 !== 0) bits.push(0);
-
-    var codewords = [];
-    for (var k = 0; k < bits.length; k += 8) {
-      var byteVal = 0;
-      for (var b2 = 0; b2 < 8; b2++) byteVal = (byteVal << 1) | bits.at(k + b2);
-      codewords.push(byteVal);
-    }
-    var padToggle = true;
-    while (codewords.length < totalData) {
-      codewords.push(padToggle ? 236 : 17);
-      padToggle = !padToggle;
-    }
-
-    var exp = new Array(512), log = new Array(256), x = 1;
-    for (var e = 0; e < 255; e++) {
-      exp.fill(x, e, e + 1);
-      exp.fill(x, e + 255, e + 256);
-      log.fill(e, x, x + 1);
-      x <<= 1; if (x & 256) x ^= 285;
-    }
-    function gfMul(a, b) { return (a === 0 || b === 0) ? 0 : exp.at(log.at(a) + log.at(b)); }
-
-    var gen = Array.of(1);
-    for (var g = 0; g < eccLen / 2; g++) {
-      var nextGen = new Array(gen.length + 1).fill(0);
-      for (var m = 0; m < gen.length; m++) {
-        nextGen.fill(nextGen.at(m) ^ gen.at(m), m, m + 1);
-        nextGen.fill(nextGen.at(m + 1) ^ gfMul(gen.at(m), exp.at(g)), m + 1, m + 2);
-      }
-      gen = nextGen;
-    }
-    function calcECC(block) {
-      var res = block.slice().concat(new Array(gen.length - 1).fill(0));
-      for (var p = 0; p < block.length; p++) {
-        var coef = res.at(p);
-        if (coef !== 0) {
-          for (var q = 1; q < gen.length; q++) {
-            res.fill(res.at(p + q) ^ gfMul(gen.at(q), coef), p + q, p + q + 1);
-          }
-        }
-      }
-      return res.slice(block.length);
-    }
-
-    var b1 = codewords.slice(0, 68), b2 = codewords.slice(68, 136);
-    var e1 = calcECC(b1), e2 = calcECC(b2);
-    var finalBits = [];
-    function pushCW(v) { for (var b = 7; b >= 0; b--) finalBits.push((v >> b) & 1); }
-    for (var d = 0; d < 68; d++) { pushCW(b1.at(d)); pushCW(b2.at(d)); }
-    for (var ec = 0; ec < 18; ec++) { pushCW(e1.at(ec)); pushCW(e2.at(ec)); }
-
-    var mod = Array.from({ length: size }, function() { return new Array(size).fill(null); });
-    var isFunc = Array.from({ length: size }, function() { return new Array(size).fill(false); });
-
-    function setFunc(r, c, dark) {
-      if (r >= 0 && r < size && c >= 0 && c < size) {
-        mod.at(r).fill(dark ? 1 : 0, c, c + 1);
-        isFunc.at(r).fill(true, c, c + 1);
-      }
-    }
-    function drawFinder(r0, c0) {
-      for (var dr = -1; dr <= 7; dr++) {
-        for (var dc = -1; dc <= 7; dc++) {
-          var dark = (dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6) &&
-                     (dr === 0 || dr === 6 || dc === 0 || dc === 6 || (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4));
-          setFunc(r0 + dr, c0 + dc, dark);
-        }
-      }
-    }
-    drawFinder(0, 0); drawFinder(0, size - 7); drawFinder(size - 7, 0);
-
-    for (var ar = -2; ar <= 2; ar++) {
-      for (var ac = -2; ac <= 2; ac++) {
-        setFunc(34 + ar, 34 + ac, Math.max(Math.abs(ar), Math.abs(ac)) !== 1);
-      }
-    }
-    for (var t = 8; t < size - 8; t++) {
-      setFunc(6, t, t % 2 === 0);
-      setFunc(t, 6, t % 2 === 0);
-    }
-    setFunc(size - 8, 8, true);
-
-    // Format Info (ECC L, Mask 0 -> 0x77C4)
-    var fmt = 0x77C4;
-    for (var f = 0; f < 15; f++) {
-      var bit = ((fmt >> f) & 1) === 1;
-      if (f < 6) setFunc(8, f, bit);
-      else if (f < 8) setFunc(8, f + 1, bit);
-      else setFunc(size - 15 + f, 8, bit);
-
-      if (f < 8) setFunc(size - 1 - f, 8, bit);
-      else if (f < 9) setFunc(15 - f, 8, bit);
-      else setFunc(8, 14 - f, bit);
-    }
-
-    // Version 6 Information Bits (0x07C94)
-    var verBits = 0x07C94;
-    for (var v = 0; v < 18; v++) {
-      var vBit = ((verBits >> v) & 1) === 1;
-      var vr = Math.floor(v / 3);
-      var vc = size - 11 + (v % 3);
-      setFunc(vr, vc, vBit);
-      setFunc(vc, vr, vBit);
-    }
-
-    var bitIdx = 0, dirUp = true;
-    for (var col = size - 1; col >= 1; col -= 2) {
-      if (col === 6) col--;
-      for (var step = 0; step < size; step++) {
-        var row = dirUp ? (size - 1 - step) : step;
-        for (var dx = 0; dx < 2; dx++) {
-          var cc = col - dx;
-          if (!isFunc.at(row).at(cc)) {
-            var raw = (bitIdx < finalBits.length) ? finalBits.at(bitIdx++) : 0;
-            var masked = raw ^ (((row + cc) % 2 === 0) ? 1 : 0);
-            mod.at(row).fill(masked, cc, cc + 1);
-          }
-        }
-      }
-      dirUp = !dirUp;
-    }
-    return mod;
-  }
-  }
-
-  function drawRealQR(targetEl, text, pxSize) {
-    if (!targetEl) return;
-    var matrix = buildQRMatrix(text);
-    var count = matrix.length;
+    function drawRealQR(targetEl, text, pxSize) {
+    if (!targetEl || typeof window.qrcode !== "function") return;
+    var qr = window.qrcode(0, "M");
+    qr.addData(text);
+    qr.make();
+    var count = qr.getModuleCount();
     var quiet = 2;
     var total = count + quiet * 2;
     var canvas = document.createElement("canvas");
@@ -765,7 +623,7 @@
     var cell = pxSize / total;
     for (var r = 0; r < count; r++) {
       for (var c = 0; c < count; c++) {
-        if (matrix[r][c] === 1) {
+        if (qr.isDark(r, c)) {
           ctx.fillRect(Math.floor((c + quiet) * cell), Math.floor((r + quiet) * cell), Math.ceil(cell), Math.ceil(cell));
         }
       }
@@ -790,7 +648,7 @@
 
   function selectPlace(idx) {
     activePoiIdx = (idx + PLACES.length) % PLACES.length;
-    var p = PLACES[activePoiIdx];
+    var p = PLACES.at(activePoiIdx);
     var zoom = (p.cat === "Villa") ? 14 : 16;
     setGoogleMapLocation(p.lat, p.lng, zoom);
 
