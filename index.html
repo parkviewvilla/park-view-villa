@@ -648,7 +648,7 @@
 
   function selectPlace(idx) {
     activePoiIdx = (idx + PLACES.length) % PLACES.length;
-    var p = PLACES.at(activePoiIdx);
+    var p = PLACES.slice(activePoiIdx, activePoiIdx + 1).shift();
     var zoom = (p.cat === "Villa") ? 14 : 16;
     setGoogleMapLocation(p.lat, p.lng, zoom);
 
