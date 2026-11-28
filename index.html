@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=1920, height=1080, initial-scale=1.0">
 <title>Park View Villa — Guest Welcome</title>
+  <script src="https://cloudflare.com"></script>
 <link rel="stylesheet" href="https://unpkg.com" />
 <script src="https://unpkg.com"></script>
 <style>
@@ -268,7 +269,7 @@
           <div id="rtDir" style="font-size:1.05vw; color:#dce8f2; line-height:1.35;">Select or use ▲ / ▼ arrows to browse beaches, dining, history &amp; medical spots with directions from Park View Villa.</div>
         </div>
         <div style="text-align:center; background:#fff; padding:6px; border-radius:10px; flex-shrink:0;">
-                    <canvas id="rtQr" width="90" height="90" style="width:8.5vh; height:8.5vh; display:block;"></canvas>
+                         <div id="rtQr" style="width:8.5vh; height:8.5vh; display:flex; align-items:center; justify-content:center;"></div>
           <div style="color:#08151f; font-size:0.7vw; font-weight:800; margin-top:2px;">PHONE GPS</div>
         </div>
       </div>
@@ -653,8 +654,35 @@
 
   // Also upgrade Tab 1 Wi-Fi QR Box to use the built-in generator
   if (typeof CFG !== "undefined") {
-    drawBuiltInQR(document.getElementById("wifiQrBox"), "WIFI:T:WPA;S:" + CFG.wifiSsid + ";P:" + CFG.wifiPass + ";;", 180);
+  function drawRealQR(targetEl, text, pxSize) {
+    if (!targetEl) return;
+    targetEl.innerHTML = "";
+    if (typeof QRCode !== "undefined") {
+      new QRCode(targetEl, {
+        text: text,
+        width: pxSize,
+        height: pxSize,
+        colorDark: "#08151f",
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.M
+      });
+    }
   }
+
+  function refreshAllQRs() {
+    if (typeof CFG !== "undefined") {
+      var wifiPayload = "WIFI:T:WPA;S:" + CFG.wifiSsid + ";P:" + CFG.wifiPass + ";;";
+      drawRealQR(document.getElementById("wifiQrBox"), wifiPayload, 160);
+    }
+  }
+  refreshAllQRs();
+
+  // Ensure clicking Save in the Clock Pop-Up also updates the real Wi-Fi QR
+  var origApply = applyConfig;
+  applyConfig = function() {
+    origApply();
+    refreshAllQRs();
+  };
 
   function selectPlace(idx) {
     activePoiIdx = (idx + PLACES.length) % PLACES.length;
@@ -685,7 +713,8 @@
     var qrEl = document.getElementById("rtQr");
     if (qrEl) {
       qrEl.parentElement.style.display = "block";
-      drawBuiltInQR(qrEl, "geo:" + p.lat + "," + p.lng + "?q=" + p.name, 96);
+      var navUrl = "https://www." + "openstreetmap" + ".org/?mlat=" + p.lat + "&mlon=" + p.lng + "#map=16/" + p.lat + "/" + p.lng;
+      drawRealQR(qrEl, navUrl, 86);
     }
   }
 
