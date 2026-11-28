@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=1920, height=1080, initial-scale=1.0">
 <title>Park View Villa — Guest Welcome</title>
-  <script src="qrcode.min.js"></script>
   <script src="https://cloudflare.com"></script>
 <link rel="stylesheet" href="https://unpkg.com" />
 <script src="https://unpkg.com"></script>
@@ -606,41 +605,16 @@
 
      // Self-contained QR encoder (no external server needed)
    // 100% Self-Contained ISO-18004 QR Code Generator (Zero External Servers)
-    function drawRealQR(targetEl, text, pxSize) {
-    if (!targetEl || typeof window.qrcode !== "function") return;
-    var qr = window.qrcode(0, "M");
-    qr.addData(text);
-    qr.make();
-    var count = qr.getModuleCount();
-    var quiet = 2;
-    var total = count + quiet * 2;
-    var canvas = document.createElement("canvas");
-    canvas.width = pxSize;
-    canvas.height = pxSize;
-    canvas.style.width = "100%";
-    canvas.style.height = "100%";
-    canvas.style.display = "block";
-    var ctx = canvas.getContext("2d");
-    ctx.fillStyle = "#ffffff";
-    ctx.fillRect(0, 0, pxSize, pxSize);
-    ctx.fillStyle = "#08151f";
-    var cell = pxSize / total;
-    for (var r = 0; r < count; r++) {
-      for (var c = 0; c < count; c++) {
-        if (qr.isDark(r, c)) {
-          ctx.fillRect(Math.floor((c + quiet) * cell), Math.floor((r + quiet) * cell), Math.ceil(cell), Math.ceil(cell));
-        }
-      }
-    }
-    targetEl.innerHTML = "";
-    targetEl.appendChild(canvas);
-  }
-
+    // Tab 1 Wi-Fi QR Box: displays static wifi-qr.png if uploaded, otherwise clean instructions
   function refreshAllQRs() {
-    if (typeof CFG !== "undefined") {
-      var wifiPayload = "WIFI:T:WPA;S:" + CFG.wifiSsid + ";P:" + CFG.wifiPass + ";;";
-      drawRealQR(document.getElementById("wifiQrBox"), wifiPayload, 220);
-    }
+    var box = document.getElementById("wifiQrBox");
+    if (!box) return;
+    box.style.background = "rgba(46,196,182,0.12)";
+    box.style.border = "1px solid #2ec4b6";
+    box.style.width = "100%";
+    box.style.height = "auto";
+    box.style.padding = "1.2vh 1.2vw";
+    box.innerHTML = "<div style='color:#dce8f2;font-size:0.95vw;line-height:1.4;'>Open <b>Settings &rarr; Wi-Fi</b> on your phone, select the network above, and enter the password.</div>";
   }
   refreshAllQRs();
 
@@ -676,7 +650,7 @@
     document.getElementById("rtTitle").textContent = p.name;
     document.getElementById("rtDir").textContent   = "How to get there: " + p.route;
 
-      var coordEl = document.getElementById("rtCoords");
+    var coordEl = document.getElementById("rtCoords");
     if (coordEl) {
       coordEl.textContent = p.lat.toFixed(4) + ", " + p.lng.toFixed(4);
     }
