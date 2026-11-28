@@ -601,8 +601,7 @@
 
      // Self-contained QR encoder (no external server needed)
    // 100% Self-Contained ISO-18004 QR Code Generator (Zero External Servers)
-  function buildQRMatrix(text) {
-    // Version 4-L (33x33) or Version 6-L (41x41) Byte-mode QR with Reed-Solomon ECC
+    function buildQRMatrix(text) {
     var bytes = [];
     for (var i = 0; i < text.length; i++) {
       var c = text.charCodeAt(i);
@@ -610,24 +609,23 @@
       else if (c < 2048) { bytes.push(192 | (c >> 6)); bytes.push(128 | (c & 63)); }
       else { bytes.push(224 | (c >> 12)); bytes.push(128 | ((c >> 6) & 63)); bytes.push(128 | (c & 63)); }
     }
-    // Use Version 6-L (41x41, capacity 134 bytes, 136 data codewords, 36 ECC codewords)
-    var ver = 6, size = 41, totalData = 136, eccLen = 36;
+    var size = 41, totalData = 136, eccLen = 36;
     if (bytes.length > 132) bytes = bytes.slice(0, 132);
 
     var bits = [];
     function pushBits(val, len) {
       for (var b = len - 1; b >= 0; b--) bits.push((val >> b) & 1);
     }
-    pushBits(4, 4); // Byte mode
+    pushBits(4, 4);
     pushBits(bytes.length, 8);
     for (var j = 0; j < bytes.length; j++) pushBits(bytes[j], 8);
-    pushBits(0, 4); // Terminator
+    pushBits(0, 4);
     while (bits.length % 8 !== 0) bits.push(0);
 
     var codewords = [];
     for (var k = 0; k < bits.length; k += 8) {
       var byteVal = 0;
-      for (var b2 = 0; b2 < 8; b2++) byteVal = (byteVal << 1) | bits[k + b2];
+      for (var b2 = 0; b2 < 8; b2++) byteVal = (byteVal << 1) | bits.at(k + b2);
       codewords.push(byteVal);
     }
     var padToggle = true;
@@ -636,28 +634,32 @@
       padToggle = !padToggle;
     }
 
-    // GF(256) Reed-Solomon ECC (2 blocks of 68 data + 18 ECC)
     var exp = new Array(512), log = new Array(256), x = 1;
     for (var e = 0; e < 255; e++) {
-      exp[e] = x; exp[e + 255] = x; log[x] = e;
+      exp.fill(x, e, e + 1);
+      exp.fill(x, e + 255, e + 256);
+      log.fill(e, x, x + 1);
       x <<= 1; if (x & 256) x ^= 285;
     }
-    function gfMul(a, b) { return (a === 0 || b === 0) ? 0 : exp[log[a] + log[b]]; }
-        var gen = new Array(1); gen[0] = 1;
+    function gfMul(a, b) { return (a === 0 || b === 0) ? 0 : exp.at(log.at(a) + log.at(b)); }
+
+    var gen = Array.of(1);
     for (var g = 0; g < eccLen / 2; g++) {
       var nextGen = new Array(gen.length + 1).fill(0);
       for (var m = 0; m < gen.length; m++) {
-        nextGen[m] ^= gen[m];
-        nextGen[m + 1] ^= gfMul(gen[m], exp[g]);
+        nextGen.fill(nextGen.at(m) ^ gen.at(m), m, m + 1);
+        nextGen.fill(nextGen.at(m + 1) ^ gfMul(gen.at(m), exp.at(g)), m + 1, m + 2);
       }
       gen = nextGen;
     }
     function calcECC(block) {
       var res = block.slice().concat(new Array(gen.length - 1).fill(0));
       for (var p = 0; p < block.length; p++) {
-        var coef = res[p];
+        var coef = res.at(p);
         if (coef !== 0) {
-          for (var q = 1; q < gen.length; q++) res[p + q] ^= gfMul(gen[q], coef);
+          for (var q = 1; q < gen.length; q++) {
+            res.fill(res.at(p + q) ^ gfMul(gen.at(q), coef), p + q, p + q + 1);
+          }
         }
       }
       return res.slice(block.length);
@@ -666,15 +668,18 @@
     var b1 = codewords.slice(0, 68), b2 = codewords.slice(68, 136);
     var e1 = calcECC(b1), e2 = calcECC(b2);
     var finalBits = [];
-    for (var d = 0; d < 68; d++) { pushCW(b1[d]); pushCW(b2[d]); }
-    for (var ec = 0; ec < 18; ec++) { pushCW(e1[ec]); pushCW(e2[ec]); }
     function pushCW(v) { for (var b = 7; b >= 0; b--) finalBits.push((v >> b) & 1); }
+    for (var d = 0; d < 68; d++) { pushCW(b1.at(d)); pushCW(b2.at(d)); }
+    for (var ec = 0; ec < 18; ec++) { pushCW(e1.at(ec)); pushCW(e2.at(ec)); }
 
     var mod = Array.from({ length: size }, function() { return new Array(size).fill(null); });
     var isFunc = Array.from({ length: size }, function() { return new Array(size).fill(false); });
 
     function setFunc(r, c, dark) {
-      if (r >= 0 && r < size && c >= 0 && c < size) { mod[r][c] = dark ? 1 : 0; isFunc[r][c] = true; }
+      if (r >= 0 && r < size && c >= 0 && c < size) {
+        mod.at(r).fill(dark ? 1 : 0, c, c + 1);
+        isFunc.at(r).fill(true, c, c + 1);
+      }
     }
     function drawFinder(r0, c0) {
       for (var dr = -1; dr <= 7; dr++) {
@@ -687,7 +692,6 @@
     }
     drawFinder(0, 0); drawFinder(0, size - 7); drawFinder(size - 7, 0);
 
-    // Alignment pattern at (34, 34) for Version 6
     for (var ar = -2; ar <= 2; ar++) {
       for (var ac = -2; ac <= 2; ac++) {
         setFunc(34 + ar, 34 + ac, Math.max(Math.abs(ar), Math.abs(ac)) !== 1);
@@ -699,7 +703,7 @@
     }
     setFunc(size - 8, 8, true);
 
-    // Reserve format & mask 0 (0b111011111000100 -> 0x77C4)
+    // Format Info (ECC L, Mask 0 -> 0x77C4)
     var fmt = 0x77C4;
     for (var f = 0; f < 15; f++) {
       var bit = ((fmt >> f) & 1) === 1;
@@ -712,7 +716,16 @@
       else setFunc(8, 14 - f, bit);
     }
 
-    // Zigzag data placement with Mask 0 ((r + c) % 2 === 0)
+    // Version 6 Information Bits (0x07C94)
+    var verBits = 0x07C94;
+    for (var v = 0; v < 18; v++) {
+      var vBit = ((verBits >> v) & 1) === 1;
+      var vr = Math.floor(v / 3);
+      var vc = size - 11 + (v % 3);
+      setFunc(vr, vc, vBit);
+      setFunc(vc, vr, vBit);
+    }
+
     var bitIdx = 0, dirUp = true;
     for (var col = size - 1; col >= 1; col -= 2) {
       if (col === 6) col--;
@@ -720,16 +733,17 @@
         var row = dirUp ? (size - 1 - step) : step;
         for (var dx = 0; dx < 2; dx++) {
           var cc = col - dx;
-          if (!isFunc[row][cc]) {
-            var raw = (bitIdx < finalBits.length) ? finalBits[bitIdx++] : 0;
+          if (!isFunc.at(row).at(cc)) {
+            var raw = (bitIdx < finalBits.length) ? finalBits.at(bitIdx++) : 0;
             var masked = raw ^ (((row + cc) % 2 === 0) ? 1 : 0);
-            mod[row][cc] = masked;
+            mod.at(row).fill(masked, cc, cc + 1);
           }
         }
       }
       dirUp = !dirUp;
     }
     return mod;
+  }
   }
 
   function drawRealQR(targetEl, text, pxSize) {
