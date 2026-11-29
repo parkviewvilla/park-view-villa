@@ -61,7 +61,7 @@
   <input id="wPass" type="text" value="Fill_In_Later">
 
   <label for="cOut">Check-Out Time</label>
-  <input id="cOut" type="text" value="11:00 AM">
+  <input id="cOut" type="text" value="12:00 PM">
 
   <label for="gNote">Optional Custom Welcome Note (Blank = Default)</label>
   <textarea id="gNote" placeholder="e.g., Happy Anniversary! Cold drinks are in the fridge."></textarea>
@@ -111,7 +111,7 @@
       guest:     document.getElementById("gName").value.trim() || "Welcome to Park View Villa!",
       ssid:      document.getElementById("wSsid").value.trim() || "ParkViewVilla_Guest",
       pass:      document.getElementById("wPass").value.trim() || "Fill_In_Later",
-      checkout:  document.getElementById("cOut").value.trim()  || "11:00 AM",
+      checkout:  document.getElementById("cOut").value.trim()  || "12:00 PM",
       note:      document.getElementById("gNote").value.trim(),
       updatedAt: Date.now()
     };
