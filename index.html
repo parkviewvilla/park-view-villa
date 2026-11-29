@@ -8,7 +8,7 @@
 <style>
     :root {
     --bg: #0f2c42;
-    --panel: rgba(16, 42, 62, 0.78);
+    --panel: rgba(16, 42, 62, 0.72);
     --teal: #38d9c8;
     --gold: #ffca7a;
     --coral: #ff7b7b;
@@ -19,9 +19,14 @@
   html, body {
     width: 100vw; height: 100vh; overflow: hidden;
     font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-    background: linear-gradient(rgba(10, 28, 44, 0.22), rgba(10, 28, 44, 0.30)), url('villa-bg.jpg') center/cover no-repeat, #0c2538;
+    background-color: #123752;
+    background-image: linear-gradient(rgba(10, 28, 44, 0.20), rgba(10, 28, 44, 0.28)), url('villa-bg.jpg');
+    background-position: center center;
+    background-size: cover;
+    background-repeat: no-repeat;
     color: var(--text);
   }
+  body { display: flex; flex-direction: column; padding: 2.2vh 3vw; }
 
     color: var(--text);
   }
