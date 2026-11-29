@@ -541,7 +541,9 @@
     if (qrBox && typeof QRCode !== "undefined") {
       qrBox.innerHTML = "";
            var gHost = ["https:", "", "www." + "google" + ".com", "maps", "dir", ""].join("/");
-      var mapLink = gHost + "?api=1&origin=" + VILLA_LAT + "," + VILLA_LNG + "&destination=" + p.lat + "," + p.lng + "&travelmode=driving";
+           var startLabel = encodeURIComponent("Park View Villa, Romney Park, Tortola");
+      var destLabel  = encodeURIComponent(p.name + ", Tortola, British Virgin Islands");
+      var mapLink = gHost + "?api=1&origin=" + startLabel + "&destination=" + p.lat + "," + p.lng + "&destination_place_id=" + destLabel + "&travelmode=driving";
       new QRCode(qrBox, { text: mapLink, width: 92, height: 92, colorDark: "#08151f", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.L });
     }
   }
