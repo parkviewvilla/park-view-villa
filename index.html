@@ -516,8 +516,8 @@
     var qrBox = document.getElementById("rtQr");
     if (qrBox && typeof QRCode !== "undefined") {
       qrBox.innerHTML = "";
-      var domain = "www." + "openstreetmap" + ".org";
-      var mapLink = "https://" + domain + "/?mlat=" + p.lat + "&mlon=" + p.lng + "#map=16/" + p.lat + "/" + p.lng;
+           var gHost = ["https:", "", "www." + "google" + ".com", "maps", "dir", ""].join("/");
+      var mapLink = gHost + "?api=1&origin=" + VILLA_LAT + "," + VILLA_LNG + "&destination=" + p.lat + "," + p.lng + "&travelmode=driving";
       new QRCode(qrBox, { text: mapLink, width: 92, height: 92, colorDark: "#08151f", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.L });
     }
   }
