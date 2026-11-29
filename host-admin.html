@@ -21,35 +21,38 @@
   }
   .tag { font-size: 12px; letter-spacing: 2px; color: #38d9c8; font-weight: 700; text-transform: uppercase; }
   h1 { font-size: 26px; margin: 4px 0 8px; }
-  p.sub { font-size: 14px; color: #cde0ee; line-height: 1.45; margin-bottom: 20px; }
-  label { display: block; font-size: 13px; color: #ffca7a; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; margin: 14px 0 6px; }
+  p.sub { font-size: 14px; color: #cde0ee; line-height: 1.45; margin-bottom: 18px; }
+  label { display: block; font-size: 12px; color: #ffca7a; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; margin: 14px 0 6px; }
   input, textarea {
     width: 100%; padding: 13px 14px; border-radius: 12px;
     border: 1px solid rgba(255,255,255,0.25); background: #0c2538;
     color: #fff; font-size: 16px; font-family: inherit;
   }
-  textarea { resize: vertical; min-height: 76px; }
+  textarea { resize: vertical; min-height: 74px; }
   .btn {
     width: 100%; padding: 15px; border-radius: 12px; border: none;
-    font-size: 17px; font-weight: 800; cursor: pointer; margin-top: 18px;
+    font-size: 17px; font-weight: 800; cursor: pointer; margin-top: 16px;
   }
   .btn-primary { background: #38d9c8; color: #06131c; }
-  .btn-secondary { background: rgba(255,255,255,0.12); color: #fff; margin-top: 10px; }
-  .link-box {
-    margin-top: 18px; padding: 14px; border-radius: 12px;
+  .btn-secondary { background: rgba(255,255,255,0.14); color: #fff; margin-top: 10px; }
+  .status-box {
+    margin-top: 16px; padding: 14px; border-radius: 12px;
     background: #0c2538; border: 1px solid #38d9c8;
-    font-size: 13px; color: #38d9c8; word-break: break-all; display: none;
+    font-size: 14px; color: #38d9c8; line-height: 1.4; display: none;
   }
 </style>
 </head>
 <body>
 <div class="panel">
-  <div class="tag">Park View Villa • Host Remote</div>
-  <h1>Update Guest TV Screen</h1>
-  <p class="sub">Enter your upcoming guest's welcome message and Wi-Fi details to generate a ready-to-open TV link.</p>
+  <div class="tag">Park View Villa • Live Cloud Sync</div>
+  <h1>Update Villa TV Screen</h1>
+  <p class="sub">Changes push automatically to the villa TV within 30 seconds—no remote needed.</p>
+
+  <label for="ghToken">One-Time Sync Key (Saved on Phone)</label>
+  <input id="ghToken" type="password" placeholder="Paste github_pat_... key once">
 
   <label for="gName">Guest Welcome Greeting</label>
-  <input id="gName" type="text" value="Welcome to Park View Villa!" placeholder="e.g., Welcome, Sarah &amp; Mark!">
+  <input id="gName" type="text" value="Welcome to Park View Villa!">
 
   <label for="wSsid">Wi-Fi Network (SSID)</label>
   <input id="wSsid" type="text" value="ParkViewVilla_Guest">
@@ -60,46 +63,96 @@
   <label for="cOut">Check-Out Time</label>
   <input id="cOut" type="text" value="11:00 AM">
 
-  <label for="gNote">Optional Custom Welcome Note (Leave blank for default)</label>
-  <textarea id="gNote" placeholder="e.g., Happy Anniversary! Cold drinks are waiting in the fridge."></textarea>
+  <label for="gNote">Optional Custom Welcome Note (Blank = Default)</label>
+  <textarea id="gNote" placeholder="e.g., Happy Anniversary! Cold drinks are in the fridge."></textarea>
 
-  <button class="btn btn-primary" type="button" onclick="buildLink(true)">Generate &amp; Preview TV Screen</button>
-  <button class="btn btn-secondary" type="button" onclick="buildLink(false)">Copy Custom TV Link</button>
+  <button class="btn btn-primary" type="button" onclick="pushToTV()">Push Live Update to Villa TV</button>
+  <button class="btn btn-secondary" type="button" onclick="previewTV()">Preview TV Screen on Phone</button>
 
-  <div class="link-box" id="outBox"></div>
+  <div class="status-box" id="statusBox"></div>
 </div>
 
 <script>
-  var TV_BASE = "https://" + "parkviewvilla" + ".github.io/park-view-villa/";
+  var REPO_API = ["https:", "", "api." + "github" + ".com", "repos", "parkviewvilla", "park-view-villa", "contents", "guest.json"].join("/");
+  var TV_BASE  = "https://" + "parkviewvilla" + ".github.io/park-view-villa/";
 
-  function buildLink(openNow) {
-    var q = new URLSearchParams();
-    var g = document.getElementById("gName").value.trim();
-    var s = document.getElementById("wSsid").value.trim();
-    var p = document.getElementById("wPass").value.trim();
-    var c = document.getElementById("cOut").value.trim();
-    var n = document.getElementById("gNote").value.trim();
+  try {
+    var savedTok = localStorage.getItem("pvv_gh_token");
+    if (savedTok) document.getElementById("ghToken").value = savedTok;
+  } catch (e) {}
 
-    if (g) q.set("guest", g);
-    if (s) q.set("ssid", s);
-    if (p) q.set("pass", p);
-    if (c) q.set("checkout", c);
-    if (n) q.set("note", n);
+  fetch(REPO_API + "?t=" + Date.now(), { headers: { "Accept": "application/vnd.github.raw+json" } })
+    .then(function(r) { return r.ok ? r.json() : null; })
+    .then(function(d) {
+      if (!d) return;
+      if (d.guest)    document.getElementById("gName").value = d.guest;
+      if (d.ssid)     document.getElementById("wSsid").value = d.ssid;
+      if (d.pass)     document.getElementById("wPass").value = d.pass;
+      if (d.checkout) document.getElementById("cOut").value  = d.checkout;
+      if (d.note)     document.getElementById("gNote").value = d.note;
+    }).catch(function() {});
 
-    var fullUrl = TV_BASE + "?" + q.toString();
-    var box = document.getElementById("outBox");
+  function showMsg(txt, isErr) {
+    var box = document.getElementById("statusBox");
     box.style.display = "block";
-    box.innerHTML = "<div style='margin-bottom:8px;color:#fff;font-weight:700;'>Ready! Tap link below to preview or share:</div>" +
-                    "<a href='" + fullUrl + "' target='_blank' style='color:#38d9c8;font-weight:700;text-decoration:underline;word-break:break-all;'>" + fullUrl + "</a>";
+    box.style.borderColor = isErr ? "#ff7b7b" : "#38d9c8";
+    box.style.color = isErr ? "#ff7b7b" : "#38d9c8";
+    box.textContent = txt;
+  }
 
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(fullUrl).catch(function(){});
-    }
-    if (openNow) {
-      window.location.href = fullUrl;
-    }
+  function pushToTV() {
+    var tok = document.getElementById("ghToken").value.trim();
+    if (!tok) { showMsg("Please paste your One-Time Sync Key above first.", true); return; }
+    try { localStorage.setItem("pvv_gh_token", tok); } catch (e) {}
+
+    showMsg("Syncing with Park View Villa TV...", false);
+
+    var payloadObj = {
+      guest:     document.getElementById("gName").value.trim() || "Welcome to Park View Villa!",
+      ssid:      document.getElementById("wSsid").value.trim() || "ParkViewVilla_Guest",
+      pass:      document.getElementById("wPass").value.trim() || "Fill_In_Later",
+      checkout:  document.getElementById("cOut").value.trim()  || "11:00 AM",
+      note:      document.getElementById("gNote").value.trim(),
+      updatedAt: Date.now()
+    };
+
+    fetch(REPO_API + "?t=" + Date.now(), {
+      headers: { "Authorization": "Bearer " + tok, "Accept": "application/vnd.github+json" }
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(meta) {
+      var jsonStr = JSON.stringify(payloadObj, null, 2);
+      var b64 = btoa(unescape(encodeURIComponent(jsonStr)));
+      return fetch(REPO_API, {
+        method: "PUT",
+        headers: {
+          "Authorization": "Bearer " + tok,
+          "Accept": "application/vnd.github+json",
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          message: "Update guest welcome screen",
+          content: b64,
+          sha: meta.sha
+        })
+      });
+    })
+    .then(function(r) {
+      if (r.ok) showMsg("Success! The villa TV will update automatically within 30 seconds.", false);
+      else showMsg("Sync failed (check Sync Key permissions).", true);
+    })
+    .catch(function() { showMsg("Network error—please check internet connection.", true); });
+  }
+
+  function previewTV() {
+    var q = new URLSearchParams();
+    q.set("guest",    document.getElementById("gName").value.trim());
+    q.set("ssid",     document.getElementById("wSsid").value.trim());
+    q.set("pass",     document.getElementById("wPass").value.trim());
+    q.set("checkout", document.getElementById("cOut").value.trim());
+    q.set("note",     document.getElementById("gNote").value.trim());
+    window.location.href = TV_BASE + "?" + q.toString();
   }
 </script>
 </body>
 </html>
-
