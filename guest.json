@@ -1,8 +1,8 @@
 {
-  "guest": "Welcome to Park View Villa, Dawn!",
+  "guest": "Welcome to Park View Villa!",
   "ssid": "ParkViewVilla_Guest",
   "pass": "Fill_In_Later",
-  "checkout": "11:00 AM",
-  "note": "Happy Anniversary! Cold drinks are in the fridge!",
-  "updatedAt": 1795957015899
+  "checkout": "12:00 PM",
+  "note": "",
+  "updatedAt": 2
 }
