@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=1920, height=1080, initial-scale=1.0">
 <title>Park View Villa — Guest Welcome</title>
+<script src="qrcode.min.js"></script>
 <style>
   :root {
     --bg: #0f2c42;
@@ -55,7 +56,12 @@
   .val { font-size: 1.45vw; font-weight: 700; margin-top: 0.3vh; word-wrap: break-word; }
   #pane-welcome { grid-template-columns: 1.25fr 0.9fr 1fr; gap: 1.5vw; }
   .welcome-msg { font-size: 1.3vw; line-height: 1.45; color: #eef6fc; margin-bottom: 1.2vh; }
-  .qr-box { background: rgba(56,217,200,0.14); border: 1px solid var(--teal); padding: 1.2vh 1.2vw; border-radius: 14px; margin-top: 0.8vh; }
+  .qr-box {
+    background: #ffffff; padding: 10px; border-radius: 14px;
+    width: 17vh; height: 17vh; margin-top: 0.8vh;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .qr-box img, .qr-box canvas, #rtQr img, #rtQr canvas { width: 100% !important; height: 100% !important; display: block; object-fit: contain; }
   .quick-stat { background: rgba(255,255,255,0.07); padding: 1.1vh 1.2vw; border-radius: 12px; margin-bottom: 1vh; }
   #pane-manual { grid-template-columns: repeat(3, 1fr); gap: 1.5vw; }
   .manual-item { margin-bottom: 1.3vh; }
@@ -137,8 +143,8 @@
         <div class="quick-stat"><div class="label">Password</div><div class="val" id="wifiPass">Fill_In_Later</div></div>
       </div>
       <div>
-        <div class="label">How to Connect</div>
-        <div class="qr-box" id="wifiQrBox" style="color:#eef6fc;font-size:0.95vw;line-height:1.4;">Open <b>Settings &rarr; Wi-Fi</b> on your phone, select the network above, and enter the password.</div>
+        <div class="label">Scan With Phone Camera</div>
+        <div class="qr-box" id="wifiQrBox"></div>
       </div>
     </div>
     <div class="card">
@@ -151,6 +157,7 @@
       <div class="label">Tip: Click the Clock top-right to edit Guest Name or Wi-Fi</div>
     </div>
   </section>
+
   <section class="tab-pane" id="pane-manual">
     <div class="card">
       <div>
@@ -203,16 +210,19 @@
   <section class="tab-pane" id="pane-map">
     <div class="card" style="padding: 1.2vh 1vw; position: relative;">
       <div id="tortolaMap"></div>
-      <div id="routeBanner" style="position:absolute; left:1.8vw; right:1.8vw; bottom:2.2vh; z-index:20; background:rgba(8,21,31,0.94); border:2px solid #38d9c8; border-radius:14px; padding:1.3vh 1.5vw; display:flex; justify-content:space-between; align-items:center; gap:1.2vw; box-shadow:0 12px 30px rgba(0,0,0,0.65);">
+      <div id="routeBanner" style="position:absolute; left:1.8vw; right:1.8vw; bottom:2.2vh; z-index:20; background:rgba(8,21,31,0.94); border:2px solid #38d9c8; border-radius:14px; padding:1.2vh 1.4vw; display:flex; justify-content:space-between; align-items:center; gap:1.2vw; box-shadow:0 12px 30px rgba(0,0,0,0.65);">
         <div style="flex:1; min-width:0;">
           <div id="rtHeader" style="font-size:0.95vw; text-transform:uppercase; letter-spacing:0.1vw; color:#38d9c8; font-weight:700;">STARTING POINT • ROMNEY PARK, WEST END</div>
           <div id="rtTitle" style="font-size:1.45vw; font-weight:700; color:#fff; margin:0.2vh 0;">Park View Villa (Home Base)</div>
           <div id="rtDir" style="font-size:1.05vw; color:#dce8f2; line-height:1.35;">Select or use ▲ / ▼ arrows to browse beaches, dining, history &amp; medical spots with directions from Park View Villa.</div>
         </div>
-        <div style="text-align:right; background:#ffffff; border:2px solid #38d9c8; padding:1vh 1.2vw; border-radius:12px; flex-shrink:0;">
-          <div style="color:#0d6e66; font-size:0.8vw; font-weight:800; letter-spacing:0.08vw;">GPS COORDINATES</div>
-          <div id="rtCoords" style="color:#08151f; font-size:1.2vw; font-weight:800; margin-top:0.2vh; font-family:monospace;">18.3962, -64.6968</div>
-          <div style="color:#1b4965; font-size:0.8vw; font-weight:700; margin-top:0.2vh;">Search Name in Apple / Google Maps</div>
+        <div style="display:flex; align-items:center; gap:0.8vw; background:#ffffff; border:2px solid #38d9c8; padding:0.8vh 1vw; border-radius:12px; flex-shrink:0;">
+          <div style="text-align:right;">
+            <div style="color:#0d6e66; font-size:0.8vw; font-weight:800; letter-spacing:0.08vw;">GPS COORDINATES</div>
+            <div id="rtCoords" style="color:#08151f; font-size:1.2vw; font-weight:800; margin-top:0.2vh; font-family:monospace;">18.3962, -64.6968</div>
+            <div style="color:#1b4965; font-size:0.78vw; font-weight:700; margin-top:0.2vh;">Scan QR or Search Maps</div>
+          </div>
+          <div id="rtQr" style="width:7.5vh; height:7.5vh; background:#ffffff; display:flex; align-items:center; justify-content:center; flex-shrink:0;"></div>
         </div>
       </div>
     </div>
@@ -229,7 +239,6 @@
       </div>
     </div>
   </section>
-
   <section class="tab-pane" id="pane-guide">
     <div class="card">
       <div>
@@ -265,7 +274,7 @@
         <div class="check-row"><div class="check-num">2</div><div>Place used bath and beach towels in the bathroom laundry hamper.</div></div>
         <div class="check-row"><div class="check-num">3</div><div>Wash any used dishes/pots/pans/cups/utensils and place onto the dish drainer and leave them there please (do not place in the cupboards or drawers) and dispose of trash in the outdoor/roadside bin.</div></div>
         <div class="check-row"><div class="check-num">4</div><div>Turn off all A/C units, lights, and ceiling fans, and lock all sliding doors.</div></div>
-        <div class="check-row"><div class="check-num">5</div><div>Hit <b>"Toledo"</b> on the keypad after closing the door and please message us — thank you and safe travels, we hope you enjoyed your stay at Park View Villa!</div></div>
+        <div class="check-row"><div class="check-num">5</div><div>Hit <b>Toledo</b> on the keypad after closing the door and please message us — thank you and safe travels, we hope you enjoyed your stay at Park View Villa!</div></div>
       </div>
     </div>
     <div class="card">
@@ -314,6 +323,14 @@
     CFG.note     = params.get("note")     || saved.note     || CFG.note;
   } catch (err) {}
 
+  function renderWifiQR() {
+    var box = document.getElementById("wifiQrBox");
+    if (!box || typeof QRCode === "undefined") return;
+    box.innerHTML = "";
+    var payload = "WIFI:T:WPA;S:" + CFG.wifiSsid + ";P:" + CFG.wifiPass + ";;";
+    new QRCode(box, { text: payload, width: 160, height: 160, colorDark: "#08151f", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.M });
+  }
+
   function applyConfig() {
     try { localStorage.setItem("parkViewVillaConfig", JSON.stringify(CFG)); } catch (err) {}
     document.getElementById("guestTitle").textContent    = CFG.guest;
@@ -324,6 +341,7 @@
     document.getElementById("hostPhone").textContent     = CFG.phone;
     document.getElementById("hostPhone2").textContent    = CFG.phone;
     if (CFG.note) document.getElementById("welcomeNote").textContent = CFG.note;
+    renderWifiQR();
   }
   applyConfig();
 
@@ -391,7 +409,6 @@
     overlay.appendChild(card);
     document.body.appendChild(overlay);
   }
-
   ["clockTrigger", "clock", "date"].forEach(function(id) {
     var el = document.getElementById(id);
     if (el) {
@@ -495,6 +512,14 @@
     document.getElementById("rtTitle").textContent = p.name;
     document.getElementById("rtDir").textContent   = "How to get there: " + p.route;
     document.getElementById("rtCoords").textContent = p.lat.toFixed(4) + ", " + p.lng.toFixed(4);
+
+    var qrBox = document.getElementById("rtQr");
+    if (qrBox && typeof QRCode !== "undefined") {
+      qrBox.innerHTML = "";
+      var domain = "www." + "openstreetmap" + ".org";
+      var mapLink = "https://" + domain + "/?mlat=" + p.lat + "&mlon=" + p.lng + "#map=16/" + p.lat + "/" + p.lng;
+      new QRCode(qrBox, { text: mapLink, width: 92, height: 92, colorDark: "#08151f", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.L });
+    }
   }
 
   function initTortolaMap() {
