@@ -119,7 +119,7 @@
   <button class="tab-btn" data-tab="checkout">5. Checkout</button>
 </nav>
 <main>
-  <section class="tab-pane active" id="pane-welcome">
+   <section class="tab-pane active" id="pane-welcome">
     <div class="card">
       <div>
         <h2>🌴 Island Welcome</h2>
@@ -128,14 +128,21 @@
       <div>
         <div class="quick-stat">
           <div class="label">Front Door Keypad</div>
-          <div class="val" style="font-size: 1.25vw;">Unlock: 4-Digit Code + <span style="color:var(--gold);">Toledo</span> &nbsp;|&nbsp; Lock: Hit <span style="color:var(--gold);">Toledo</span></div>
+          <div class="val" style="font-size: 1.2vw;">Unlock: 4-Digit Code + <span style="color:var(--gold);">Toledo</span> &nbsp;|&nbsp; Lock: Hit <span style="color:var(--gold);">Toledo</span></div>
         </div>
-        <div class="quick-stat">
-          <div class="label">Your Host — Dawn (WhatsApp / Call)</div>
-          <div class="val" id="hostPhone">284 340 8648</div>
+        <div style="display:grid; grid-template-columns:1.2fr 0.8fr; gap:0.8vw;">
+          <div class="quick-stat" style="margin-bottom:0;">
+            <div class="label">Your Host — Dawn (WhatsApp / Call)</div>
+            <div class="val" id="hostPhone">284 340 8648</div>
+          </div>
+          <div class="quick-stat" style="margin-bottom:0;">
+            <div class="label">Check-Out Time</div>
+            <div class="val" id="checkoutTime">11:00 AM</div>
+          </div>
         </div>
       </div>
     </div>
+
     <div class="card">
       <div>
         <h2>📶 Villa Wi-Fi</h2>
@@ -147,12 +154,26 @@
         <div class="qr-box" id="wifiQrBox"></div>
       </div>
     </div>
+
     <div class="card">
       <div>
         <h2>🧭 West End Highlights</h2>
-        <div class="quick-stat"><div class="label">Check-Out Time</div><div class="val" id="checkoutTime">11:00 AM</div></div>
-        <div class="quick-stat"><div class="label">Soper's Hole Marina &amp; Ferry</div><div class="val">3 Mins Downhill</div></div>
-        <div class="quick-stat"><div class="label">Long Bay &amp; Smuggler's Cove</div><div class="val">6 – 7 Mins West</div></div>
+        <div class="quick-stat">
+          <div class="label">Soper's Hole Marina &amp; Ferry</div>
+          <div class="val">3 Mins Downhill</div>
+        </div>
+        <div class="quick-stat">
+          <div class="label">Nearest Supermarket — C&amp;D Supermarket</div>
+          <div class="val">3 Mins • Zion Hill / West End</div>
+        </div>
+        <div class="quick-stat">
+          <div class="label">Nearest Service Station — Big Ben's</div>
+          <div class="val">3 Mins • West End Fuel &amp; Air</div>
+        </div>
+        <div class="quick-stat" style="margin-bottom:0;">
+          <div class="label">Long Bay &amp; Smuggler's Cove</div>
+          <div class="val">6 – 7 Mins West</div>
+        </div>
       </div>
       <div class="label">Tip: Click the Clock top-right to edit Guest Name or Wi-Fi</div>
     </div>
@@ -229,11 +250,12 @@
     <div class="card">
       <div style="display:flex; flex-direction:column; height:100%;">
         <h2>🗺️ From Park View Villa</h2>
-        <div class="legend">
+               <div class="legend">
           <span><i class="dot" style="background:#38d9c8;"></i>Beaches</span>
           <span><i class="dot" style="background:#ffca7a;"></i>Dining</span>
           <span><i class="dot" style="background:#ff7b7b;"></i>History</span>
           <span><i class="dot" style="background:#4ea8de;"></i>Medical</span>
+          <span><i class="dot" style="background:#c77dff;"></i>Essentials</span>
         </div>
         <div class="poi-list" id="poiList"></div>
       </div>
@@ -453,7 +475,9 @@
 
   var PLACES = [
     { name: "Park View Villa (Home)",       cat: "Villa",   color: "#ffffff", lat: 18.3962,    lng: -64.6968,    drive: "0 mins • 0.0 mi",  route: "Your home base in Romney Park, West End overlooking Soper's Hole." },
-    { name: "Long Bay Beach (West End)",    cat: "Beach",   color: "#38d9c8", lat: 18.3975142, lng: -64.6931424, drive: "6 mins • 1.4 mi",  route: "Head down Romney Park hill, turn left onto Zion Hill Rd toward Long Bay (seasonal sand; bring shade)." },
+    { name: "C&D Supermarket (Nearest Grocery)",cat: "Essentials", color: "#c77dff", lat: 18.3899928, lng: -64.6778135, drive: "3 mins • 0.6 mi", route: "Drive down Romney Park hill to Zion Hill / West End Rd; C&D Supermarket is right near the bottom of the hill." },
+    { name: "Big Ben's Service Station (Fuel)", cat: "Essentials", color: "#c77dff", lat: 18.3907876, lng: -64.6804300, drive: "3 mins • 0.7 mi", route: "Head down Romney Park hill toward Soper's Hole / West End Rd; Big Ben's Service Station is on the main road." },
+    { name: "Long Bay Beach (West End)",    cat: "Beach",   color: "#38d9c8", lat: 18.3975504, lng: -64.6930803, drive: "6 mins • 1.4 mi",  route: "Head down Romney Park hill, turn left onto Zion Hill Rd toward Long Bay (seasonal sand; bring shade)." },
     { name: "Smuggler's Cove Beach",        cat: "Beach",   color: "#38d9c8", lat: 18.3934467, lng: -64.7014981, drive: "7 mins • 1.8 mi",  route: "Head down to West End Rd, turn right past Long Bay onto Belmont coastal track to the cove." },
     { name: "Cane Garden Bay Beach",        cat: "Beach",   color: "#38d9c8", lat: 18.4255830, lng: -64.6572769, drive: "15 mins • 4.6 mi", route: "Take North Coast Rd east through Carrot Bay and climb over Windy Hill down into Cane Garden Bay." },
     { name: "Brewer's Bay Beach",           cat: "Beach",   color: "#38d9c8", lat: 18.4407395, lng: -64.6479575, drive: "20 mins • 6.2 mi", route: "Follow North Coast Rd past Cane Garden Bay up Ridge Rd, then turn left down Brewer's Bay Hill." },
