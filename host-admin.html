@@ -70,7 +70,7 @@
 </div>
 
 <script>
-  var TV_BASE = "https://github.io";
+  var TV_BASE = "https://" + "parkviewvilla" + ".github.io/park-view-villa/";
 
   function buildLink(openNow) {
     var q = new URLSearchParams();
@@ -89,15 +89,17 @@
     var fullUrl = TV_BASE + "?" + q.toString();
     var box = document.getElementById("outBox");
     box.style.display = "block";
-    box.textContent = "Copied Link: " + fullUrl;
+    box.innerHTML = "<div style='margin-bottom:8px;color:#fff;font-weight:700;'>Ready! Tap link below to preview or share:</div>" +
+                    "<a href='" + fullUrl + "' target='_blank' style='color:#38d9c8;font-weight:700;text-decoration:underline;word-break:break-all;'>" + fullUrl + "</a>";
 
     if (navigator.clipboard) {
       navigator.clipboard.writeText(fullUrl).catch(function(){});
     }
     if (openNow) {
-      window.open(fullUrl, "_blank");
+      window.location.href = fullUrl;
     }
   }
 </script>
 </body>
 </html>
+
