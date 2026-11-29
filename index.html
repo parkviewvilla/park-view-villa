@@ -19,7 +19,13 @@
   html, body {
     width: 100vw; height: 100vh; overflow: hidden;
     font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-    background: radial-gradient(circle at 80% 15%, #24688f 0%, #123752 55%, #0c2538 100%);
+      html, body {
+    width: 100vw; height: 100vh; overflow: hidden;
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    background: linear-gradient(rgba(12, 37, 56, 0.62), rgba(12, 37, 56, 0.72)), url('villa-bg.png') center/cover no-repeat, #0c2538;
+    color: var(--text);
+  }
+
     color: var(--text);
   }
   body { display: flex; flex-direction: column; padding: 2.2vh 3vw; }
